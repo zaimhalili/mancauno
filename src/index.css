@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --text: #000;
+  --bg: #fff;
+  --accent: #e36414;
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-surface: rgba(255, 255, 255, 0.045);
+  font-family: "Fira Sans", sans-serif;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #fff;
+    --bg: #000;
+    --accent: #e36414;
+    color-scheme: dark;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 0%, #e363147c 0%, #170706 60%, #000 100%)
+      fixed;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-weight: 400;
+}
+
+.fyp-background {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, #3a100d 0%, #170706 42%, #000 100%)
+    fixed;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}

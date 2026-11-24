@@ -1,0 +1,32 @@
+import { Clapperboard, House, Plus, Search, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+const items = [
+  { label: 'Home', icon: House, to: '/fyp', active: true },
+  { label: 'Search', icon: Search, to: '/fyp' },
+  { label: 'Create', icon: Plus, to: '/fyp', create: true },
+  { label: 'Reels', icon: Clapperboard, to: '/fyp' },
+  { label: 'Profile', icon: UserRound, to: '/fyp' },
+]
+
+function BottomNavigation() {
+  return (
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+      <div className="flex w-full max-w-[28rem] items-center justify-around gap-2 rounded-2xl border border-(--glass-border) bg-[#171110]/85 px-3 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+        {items.map(({ label, icon: Icon, to, active, create }) => (
+          <Link
+            aria-current={active ? 'page' : undefined}
+            aria-label={label}
+            className={`flex size-10 items-center justify-center transition ${create ? 'rounded-full bg-white text-[#170b08] hover:bg-[#f4c16e]' : active ? 'text-[#e9a23b]' : 'text-white/80 hover:text-white'}`}
+            key={label}
+            to={to}
+          >
+            <Icon aria-hidden="true" size={create ? 24 : 21} strokeWidth={create ? 2 : 1.8} />
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+export default BottomNavigation
