@@ -4,7 +4,7 @@ function IconButton({ label, children }) {
   return (
     <button
       aria-label={label}
-      className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/85 transition hover:bg-white/10 hover:text-white"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/85 transition-all hover:text-white  focus:outline-none focus:ring-2 focus:ring-[#e9a23b] focus:ring-offset-2 focus:ring-offset-[#170b08] bg-(--text)/5 backdrop-blur-md cursor-pointer border-(--glass-border) border"
       type="button"
     >
       {children}
@@ -19,12 +19,6 @@ function FypHeader() {
         mancauno<span className="text-[#e9a23b]">.</span>
       </a>
       <div className="flex items-center gap-1">
-        <IconButton label="Search">
-          <Search aria-hidden="true" size={20} strokeWidth={1.8} />
-        </IconButton>
-        <IconButton label="Notifications">
-          <Bell aria-hidden="true" size={20} strokeWidth={1.8} />
-        </IconButton>
         <IconButton label="Likes">
           <Heart aria-hidden="true" size={20} strokeWidth={1.8} />
         </IconButton>

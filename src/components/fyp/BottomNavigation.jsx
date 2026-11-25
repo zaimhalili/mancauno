@@ -1,18 +1,19 @@
-import { Clapperboard, House, Plus, Search, UserRound } from 'lucide-react'
+import { Clapperboard, House, Plus, Search, UserRound,MessageCircle } from 'lucide-react'
+
 import { Link } from 'react-router-dom'
 
 const items = [
   { label: 'Home', icon: House, to: '/fyp', active: true },
   { label: 'Search', icon: Search, to: '/fyp' },
   { label: 'Create', icon: Plus, to: '/fyp', create: true },
-  { label: 'Reels', icon: Clapperboard, to: '/fyp' },
+  { label: 'Messages', icon: MessageCircle, to: '/fyp' },
   { label: 'Profile', icon: UserRound, to: '/fyp' },
 ]
 
 function BottomNavigation() {
   return (
     <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
-      <div className="flex w-full max-w-[28rem] items-center justify-around gap-2 rounded-2xl border border-(--glass-border) bg-[#171110]/85 px-3 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+      <div className="flex w-full max-w-[24rem] items-center justify-around gap-2 rounded-full border border-(--glass-border) bg-(--text)/5 px-3 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
         {items.map(({ label, icon: Icon, to, active, create }) => (
           <Link
             aria-current={active ? 'page' : undefined}
