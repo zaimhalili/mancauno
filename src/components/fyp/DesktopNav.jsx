@@ -23,14 +23,14 @@ const links = [
 function DesktopNav() {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-10 py-9 lg:flex">
-      <Link aria-label="Mancauno home" className="text-[1.8rem] font-semibold tracking-[-0.07em] text-white" to="/fyp">
+      <Link aria-label="Mancauno home" className="text-[1.8rem] font-semibold tracking-[-0.07em] text-(--text)" to="/fyp">
         mancauno<span className="text-[#e9a23b]">.</span>
       </Link>
       <nav aria-label="Main navigation" className="flex flex-col gap-2">
         {links.map(({ label, icon: Icon, to }, index) => (
           <Link
             aria-current={index === 0 ? 'page' : undefined}
-            className={`flex items-center gap-4 rounded-xl px-3 py-3.5 text-[0.95rem] transition hover:bg-white/10 ${index === 0 ? 'font-semibold text-white' : 'text-white/70 hover:text-white'}`}
+            className={`flex items-center gap-4 rounded-xl px-3 py-3.5 text-[0.95rem] transition hover:bg-white/10 ${index === 0 ? 'font-semibold text-(--text)' : 'text-(--text)/70 hover:text-(--text)'}`}
             key={label}
             to={to}
           >
@@ -38,13 +38,13 @@ function DesktopNav() {
             <span>{label}</span>
           </Link>
         ))}
-        <Link className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-[0.95rem] text-white/70 transition hover:bg-white/10 hover:text-white" to="/fyp">
+        <Link className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-[0.95rem] text-(--text)/70 transition hover:bg-white/10 hover:text-(--text)" to="/fyp">
           <img alt="" className="size-6 rounded-full object-cover" src={currentUser.avatar} />
           <span>Profile</span>
         </Link>
       </nav>
       <span className="flex-1" />
-      <button className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-left text-sm text-white/65 transition hover:bg-white/10 hover:text-white" type="button">
+      <button className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-left text-sm text-(--text)/65 transition hover:bg-white/10 hover:text-(--text)" type="button">
         <span className="flex size-6 items-center justify-center">
           <span className="flex w-4 flex-col gap-1">
             <span className="h-px w-full bg-current" />

@@ -3,7 +3,7 @@ import { currentUser, stories } from '../../data/fypPosts'
 
 function Story({ name, avatar, isOwnStory = false }) {
   return (
-    <button className="flex w-[4.25rem] shrink-0 flex-col items-center gap-2 text-white/75" type="button">
+    <button className="flex w-[4.25rem] shrink-0 flex-col items-center gap-2 text-(--text)/75" type="button">
       <span className="relative flex size-[4.25rem] items-center justify-center rounded-full bg-[linear-gradient(140deg,#f7c96b,#e64c48_55%,#a42e73)] p-[2px]">
         <img
           alt=""

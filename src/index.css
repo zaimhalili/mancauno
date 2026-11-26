@@ -33,6 +33,11 @@
   }
 } */
 
+*::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -41,12 +46,6 @@ body {
 h1,
 h2 {
   font-weight: 400;
-}
-
-.fyp-background {
-  background:
-    radial-gradient(ellipse 90% 60% at 15% 0%, #74330a 0%, #170706 60%, #000 100%)
-    fixed;
 }
 
 .scrollbar-hidden {

@@ -8,7 +8,7 @@ import { posts } from '../data/fypPosts'
 
 const Fyp = () => {
     return (
-        <main className="fyp-background min-h-screen w-full text-white">
+        <main className="bg-(--bg) min-h-screen w-full text-(--text)">
             <div className="flex min-h-screen w-full justify-center gap-8 px-4 sm:px-6 lg:gap-10 lg:px-8">
                 <DesktopNav />
                 <section aria-label="Your feed" className="flex w-full min-w-0 max-w-lg flex-col gap-5 pb-28 lg:pb-10">

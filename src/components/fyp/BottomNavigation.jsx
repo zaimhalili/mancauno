@@ -1,4 +1,4 @@
-import { Clapperboard, House, Plus, Search, UserRound,MessageCircle } from 'lucide-react'
+import { Clapperboard, House, Plus, Search, UserRound, MessageCircle } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
 
@@ -18,7 +18,7 @@ function BottomNavigation() {
           <Link
             aria-current={active ? 'page' : undefined}
             aria-label={label}
-            className={`flex size-10 items-center justify-center transition ${create ? 'rounded-full bg-white text-[#170b08] hover:bg-[#f4c16e]' : active ? 'text-[#e9a23b]' : 'text-white/80 hover:text-white'}`}
+            className={`flex size-10 items-center justify-center transition ${create ? 'rounded-full bg-white text-[#170b08] hover:bg-[#f4c16e]' : active ? 'text-[#e9a23b]' : 'text-(--text)/80 hover:text-(--text)'}`}
             key={label}
             to={to}
           >

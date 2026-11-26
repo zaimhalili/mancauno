@@ -13,7 +13,7 @@ function PostAction({ label, children, onClick, active = false }) {
     <button
       aria-label={label}
       aria-pressed={active}
-      className={`flex items-center gap-2 text-sm transition hover:text-white ${active ? 'text-[#f0675f]' : 'text-white/85'}`}
+      className={`flex items-center gap-2 text-sm transition hover:text-(--text) ${active ? 'text-[#f0675f]' : 'text-(--text)/85'}`}
       onClick={onClick}
       type="button"
     >
@@ -37,16 +37,16 @@ function FeedPost({ post }) {
           <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={post.avatar} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-medium text-white">{post.author}</span>
+              <span className="truncate text-sm font-medium text-(--text)">{post.author}</span>
               {post.verified && <BadgeCheck aria-label="Verified" className="shrink-0 text-[#e9a23b]" size={15} />}
             </div>
-            <span className="truncate text-xs text-white/50">{post.timestamp}</span>
+            <span className="truncate text-xs text-(--text)/50">{post.timestamp}</span>
           </div>
         </div>
       </div>
 
       <div className="absolute inset-x-3 bottom-3 rounded-2xl p-4">
-        <p className="mb-3 text-sm leading-5 text-white drop-shadow">
+        <p className="mb-3 text-sm leading-5 text-(--text) drop-shadow">
           {post.caption}
         </p>
         <div className="flex items-center justify-between gap-3">
