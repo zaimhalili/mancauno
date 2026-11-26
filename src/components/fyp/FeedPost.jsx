@@ -13,7 +13,7 @@ function PostAction({ label, children, onClick, active = false }) {
     <button
       aria-label={label}
       aria-pressed={active}
-      className={`flex items-center gap-2 text-sm transition hover:text-(--text) ${active ? 'text-[#f0675f]' : 'text-(--text)/85'}`}
+      className={`flex items-center gap-2 text-sm transition hover:text-(--text) ${active ? 'text-(--accent)' : 'text-(--text)/85'}`}
       onClick={onClick}
       type="button"
     >
@@ -30,7 +30,7 @@ function FeedPost({ post }) {
   return (
     <article className="relative aspect-[4/4.7] overflow-hidden rounded-[1.6rem]">
       <img alt={post.imageAlt} className="absolute inset-0 size-full object-cover" loading="lazy" src={post.image} />
-      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/25 via-transparent to-black/65" />
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-(--bg)/25 via-transparent to-(--bg)/80" />
 
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-3 h-fit">
         <div className="rounded-full backdrop-blur-md bg-(--text)/5 px-3 py-2 w-fit flex gap-3 border border-(--glass-border) h-full">
@@ -38,7 +38,7 @@ function FeedPost({ post }) {
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
               <span className="truncate text-sm font-medium text-(--text)">{post.author}</span>
-              {post.verified && <BadgeCheck aria-label="Verified" className="shrink-0 text-[#e9a23b]" size={15} />}
+              {post.verified && <BadgeCheck aria-label="Verified" className="shrink-0 text-(--accent)" size={15} />}
             </div>
             <span className="truncate text-xs text-(--text)/50">{post.timestamp}</span>
           </div>

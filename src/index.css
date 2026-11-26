@@ -7,7 +7,7 @@
   --glass-border: rgba(255, 255, 255, 0.26);
   --glass-surface: rgba(255, 255, 255, 0.045);
   font-family: "Fira Sans", sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -21,18 +21,6 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-/* @media (prefers-color-scheme: dark) {
-  :root {
-    --text: #fff;
-    --bg: #000;
-    --accent: #e36414;
-    color-scheme: dark;
-    background:
-      radial-gradient(ellipse 90% 60% at 50% 0%, #e363147c 0%, #170706 60%, #000 100%)
-      fixed;
-  }
-} */
-
 *::selection {
   background: var(--text);
   color: var(--bg);
@@ -41,6 +29,34 @@
 body {
   margin: 0;
   padding: 0;
+}
+
+.auth-page {
+  animation: auth-page-enter 280ms ease-out both;
+  opacity: 0;
+}
+
+.auth-page--leaving {
+  animation: auth-page-exit 180ms ease-in both;
+}
+
+@keyframes auth-page-enter {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-page-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page,
+  .auth-page--leaving {
+    animation-duration: 1ms;
+  }
 }
 
 h1,

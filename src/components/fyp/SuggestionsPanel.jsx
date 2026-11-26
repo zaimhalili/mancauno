@@ -16,7 +16,7 @@ function SuggestionsPanel() {
           <span className="text-sm font-medium text-(--text)">you</span>
           <span className="text-xs text-(--text)/50">Welcome to mancauno</span>
         </div>
-        <button className="text-xs font-medium text-[#e9a23b] hover:text-[#f4c16e]" type="button">Switch</button>
+        <button className="text-xs font-medium text-(--accent) hover:text-(--accent)/80" type="button">Switch</button>
       </div>
 
       <section className="flex flex-col gap-5" aria-labelledby="suggestions-heading">
@@ -35,11 +35,11 @@ function SuggestionsPanel() {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex items-center gap-1 truncate text-sm font-medium text-(--text)">
                   {person.name}
-                  {index === 0 && <BadgeCheck aria-label="Verified" className="text-[#e9a23b]" size={14} />}
+                  {index === 0 && <BadgeCheck aria-label="Verified" className="text-(--accent)" size={14} />}
                 </span>
                 <span className="truncate text-xs text-(--text)/45">{person.detail}</span>
               </div>
-              <button className="text-xs font-medium text-[#e9a23b] hover:text-[#f4c16e]" type="button">Follow</button>
+              <button className="text-xs font-medium text-(--accent) hover:text-(--accent)/80" type="button">Follow</button>
             </div>
           ))}
         </div>

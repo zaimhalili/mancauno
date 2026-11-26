@@ -1,12 +1,5 @@
-import { Link } from 'react-router-dom'
+import AuthPage from '../components/AuthPage'
 
-const Signup = () => {
-    return (
-        <main>
-            <h1>Sign up</h1>
-            <Link to="/login">Log in</Link>
-        </main>
-    )
-}
+const Signup = () => <AuthPage isSignup />
 
 export default Signup
