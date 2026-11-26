@@ -28,12 +28,12 @@ function FeedPost({ post }) {
   const [saved, setSaved] = useState(false)
 
   return (
-    <article className="relative aspect-[4/4.7] overflow-hidden rounded-[1.6rem] border border-(--glass-border) bg-(--glass-surface) shadow-[0_20px_70px_rgba(0,0,0,0.28)]">
+    <article className="relative aspect-[4/4.7] overflow-hidden rounded-[1.6rem]">
       <img alt={post.imageAlt} className="absolute inset-0 size-full object-cover" loading="lazy" src={post.image} />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/65" />
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/25 via-transparent to-black/65" />
 
-      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-3 ">
-        <div className="rounded-full backdrop-blur-md bg-(--text)/5 px-3 py-2 w-fit flex gap-3 border border-(--glass-border)">
+      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-3 h-fit">
+        <div className="rounded-full backdrop-blur-md bg-(--text)/5 px-3 py-2 w-fit flex gap-3 border border-(--glass-border) h-full">
           <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={post.avatar} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
@@ -43,10 +43,6 @@ function FeedPost({ post }) {
             <span className="truncate text-xs text-white/50">{post.timestamp}</span>
           </div>
         </div>
-        
-        <button aria-label={`More options for ${post.author}'s post`} className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white" type="button">
-          <MoreHorizontal aria-hidden="true" size={21} />
-        </button>
       </div>
 
       <div className="absolute inset-x-3 bottom-3 rounded-2xl p-4">
