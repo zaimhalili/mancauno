@@ -418,6 +418,51 @@ h2 {
   box-shadow: 0 0 0 1px #1c1c1c;
 }
 
+.pwa-controls {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  max-width: min(28rem, calc(100vw - 2rem));
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.pwa-install,
+.pwa-message {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 0.9rem;
+  background: #fff;
+  padding: 0.75rem 1rem;
+  color: #1c1c1c;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 16%);
+  font-size: 0.875rem;
+}
+
+.pwa-install {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-message button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (max-width: 520px) {
   .auth-profile-grid {
     grid-template-columns: minmax(0, 1fr);

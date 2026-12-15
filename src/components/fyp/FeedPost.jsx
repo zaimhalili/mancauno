@@ -14,13 +14,13 @@ import footballPitch from '../../assets/feed/football1.jpg'
 import volleyballCourt from '../../assets/feed/volleyball1.jpg'
 
 const fallbackImages = {
-  Basket: basketballCourt,
-  Pallavolo: volleyballCourt,
+  Basketball: basketballCourt,
+  Volleyball: volleyballCourt,
   default: footballPitch,
 }
 
 function formatDate(date) {
-  return new Intl.DateTimeFormat('it-IT', {
+  return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
   }).format(new Date(`${date.slice(0, 10)}T12:00:00`))
@@ -38,7 +38,7 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
     if (navigator.share) {
       try {
         await navigator.share({ title: post.title, text: post.description, url })
-        setShareMessage('Post condiviso')
+        setShareMessage('Post shared.')
         return
       } catch (error) {
         if (error.name === 'AbortError') return
@@ -47,9 +47,9 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
 
     try {
       await navigator.clipboard.writeText(url)
-      setShareMessage('Link copiato negli appunti')
+      setShareMessage('Link copied to clipboard.')
     } catch {
-      setShareMessage(`Copia questo link: ${url}`)
+      setShareMessage(`Copy this link: ${url}`)
     }
   }
 
@@ -74,16 +74,16 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
             </div>
             <div className="min-w-0">
               <p className="max-w-36 truncate text-xs font-medium">{post.author}</p>
-              <p className="text-[11px] text-white/75">Pubblicato il {formatDate(post.createdAt)}</p>
+              <p className="text-[11px] text-white/75">Posted {formatDate(post.createdAt)}</p>
             </div>
           </div>
         </div>
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-white">
           <span className="rounded-full bg-black/45 px-3 py-2 text-xs backdrop-blur-sm">
-            {post.status === 'aperto' ? 'Posti disponibili' : 'Squadra completa'}
+            {post.status === 'open' ? 'Places available' : 'Team full'}
           </span>
           <button
-            aria-label="Condividi il post"
+            aria-label="Share match"
             className="flex size-11 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm transition hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             onClick={sharePost}
             type="button"
@@ -100,7 +100,7 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold leading-tight">{post.title}</h2>
           <span className="shrink-0 rounded-full bg-(--text)/5 px-2.5 py-1 text-[11px] font-medium">
-            {post.status === 'aperto' ? 'Aperto' : post.status === 'completo' ? 'Completo' : 'Annullato'}
+            {post.status === 'open' ? 'Open' : post.status === 'full' ? 'Full' : 'Cancelled'}
           </span>
         </div>
         <p className={`text-sm leading-5 text-(--text)/80 ${isExpanded ? '' : 'line-clamp-2'}`}>
@@ -110,26 +110,26 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
           <span className="flex items-center gap-2 text-sm font-semibold">
             <UsersRound aria-hidden="true" size={17} />
             {post.playersNeeded > 0
-              ? `Mancano ${post.playersNeeded} ${post.playersNeeded === 1 ? 'giocatore' : 'giocatori'}`
-              : 'Squadra al completo'}
+              ? `${post.playersNeeded} ${post.playersNeeded === 1 ? 'place' : 'places'} left`
+              : 'Team is full'}
           </span>
           <button
             className="shrink-0 rounded-lg bg-(--text) px-4 py-2 text-sm font-semibold text-(--bg) transition hover:bg-(--text)/80 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={hasJoined || isJoining || post.status !== 'aperto'}
+            disabled={hasJoined || isJoining || post.status !== 'open'}
             onClick={() => onJoin(post.id, comment)}
             type="button"
           >
-            {hasJoined ? 'Sei nel gruppo' : isJoining ? 'Iscrizione...' : 'Unisciti'}
+            {hasJoined ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
           </button>
         </div>
-        {!hasJoined && post.status === 'aperto' && (
+        {!hasJoined && post.status === 'open' && (
           <label className="mt-3 block text-xs text-(--text)/65">
-            Messaggio per il gruppo (facoltativo)
+            Note for the team (optional)
             <input
               className="mt-1 w-full rounded-lg border border-(--glass-border) bg-(--text)/5 px-3 py-2 text-sm text-(--text) outline-none focus:border-(--text)/40"
               maxLength={500}
               onChange={(event) => setComment(event.target.value)}
-              placeholder="Aggiungi una nota alla tua iscrizione"
+              placeholder="Add a note to your registration"
               value={comment}
             />
           </label>
@@ -150,17 +150,17 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
             </span>
             <span className="flex items-center gap-1.5">
               <UsersRound aria-hidden="true" size={15} />
-              Massimo {post.maxPlayers} giocatori · Età: {post.ageRange}
+              Up to {post.maxPlayers} players · Age: {post.ageRange}
             </span>
             <span className="flex items-center gap-1.5">
               <Euro aria-hidden="true" size={15} />
-              €{post.hourlyRate}/ora
+              €{post.hourlyRate}/hr
             </span>
             <span className="col-span-2 flex items-center gap-1.5">
               {post.fieldStatus === 'open'
                 ? <CheckCircle2 aria-hidden="true" size={15} />
                 : <XCircle aria-hidden="true" size={15} />}
-              Campo {post.fieldStatus === 'open' ? 'aperto' : 'chiuso'}
+              Venue {post.fieldStatus === 'open' ? 'open' : 'closed'}
             </span>
           </div>
         )}
@@ -170,7 +170,7 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
           onClick={() => setIsExpanded((expanded) => !expanded)}
           type="button"
         >
-          {isExpanded ? 'Mostra meno' : 'Mostra altro'}
+          {isExpanded ? 'Show less' : 'Show more'}
         </button>
       </div>
     </article>

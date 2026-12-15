@@ -14,10 +14,10 @@ function FypHeader({ onCreate, onSignOut }) {
           type="button"
         >
           <Plus aria-hidden="true" size={18} />
-          Pubblica partita
+          Create a match
         </button>
         <button
-          aria-label="Esci"
+          aria-label="Sign out"
           className="flex size-10 items-center justify-center rounded-full border border-(--glass-border) text-(--text)/80 transition hover:bg-(--text)/5 lg:hidden"
           onClick={onSignOut}
           type="button"

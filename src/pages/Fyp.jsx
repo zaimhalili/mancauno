@@ -41,7 +41,7 @@ function Fyp() {
       setSports(nextSports)
       setErrorMessage('')
     } catch (error) {
-      setErrorMessage(error.message || 'Impossibile caricare le partite.')
+      setErrorMessage(error.message || 'Could not load matches.')
     } finally {
       setIsLoading(false)
     }
@@ -57,7 +57,7 @@ function Fyp() {
       setSports(nextSports)
       setErrorMessage('')
     }).catch((error) => {
-      if (active) setErrorMessage(error.message || 'Impossibile caricare le partite.')
+      if (active) setErrorMessage(error.message || 'Could not load matches.')
     }).finally(() => {
       if (active) setIsLoading(false)
     })
@@ -80,10 +80,10 @@ function Fyp() {
     try {
       await joinMatch(matchId, comment)
       setJoinedMatchIds((previous) => new Set(previous).add(String(matchId)))
-      setNotice('Ti sei iscritto alla partita.')
+      setNotice('You joined the match.')
       await loadData()
     } catch (error) {
-      setErrorMessage(error.message || 'Non è stato possibile completare l’iscrizione.')
+      setErrorMessage(error.message || 'Could not join the match.')
     } finally {
       setJoiningId(null)
     }
@@ -95,20 +95,20 @@ function Fyp() {
       await signOut()
       navigate('/login', { replace: true })
     } catch (error) {
-      setErrorMessage(error.message || 'Non è stato possibile uscire.')
+      setErrorMessage(error.message || 'Could not sign out.')
     }
   }
 
   async function handleCreated() {
     await loadData()
-    setNotice('La partita è stata pubblicata.')
+    setNotice('Match published.')
   }
 
   return (
     <main className="min-h-screen w-full bg-(--bg) text-(--text)">
       <div className="flex min-h-screen w-full justify-center gap-8 px-4 sm:px-6 lg:gap-10 lg:px-8">
         <DesktopNav onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} user={user} />
-        <section aria-label="Partite disponibili" className="flex w-full min-w-0 max-w-lg flex-col gap-5 pb-28 lg:pb-10">
+        <section aria-label="Available matches" className="flex w-full min-w-0 max-w-lg flex-col gap-5 pb-28 lg:pb-10">
           <FypHeader onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} />
           {errorMessage && (
             <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
@@ -117,7 +117,7 @@ function Fyp() {
             <p className="auth-feedback auth-feedback--success" role="status">{notice}</p>
           )}
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-(--text)/60">Caricamento delle partite...</p>
+            <p className="py-12 text-center text-sm text-(--text)/60">Loading matches…</p>
           ) : matches.length ? (
             <div className="flex flex-col gap-6">
               {matches.map((match) => (
@@ -132,16 +132,16 @@ function Fyp() {
             </div>
           ) : (
             <div className="rounded-3xl border border-(--glass-border) px-6 py-12 text-center">
-              <h1 className="text-xl font-semibold">Nessuna partita in programma</h1>
+              <h1 className="text-xl font-semibold">No upcoming matches</h1>
               <p className="mt-2 text-sm text-(--text)/65">
-                Pubblica la prima partita e trova i giocatori che mancano.
+                Publish the first match and find the players you need.
               </p>
               <button
                 className="mt-5 rounded-xl bg-(--text) px-5 py-3 text-sm font-semibold text-(--bg)"
                 onClick={() => setIsCreateOpen(true)}
                 type="button"
               >
-                Pubblica una partita
+                Create a match
               </button>
             </div>
           )}

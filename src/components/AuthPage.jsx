@@ -33,7 +33,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
       if (isResetPassword) {
         const confirmation = String(formData.get('password-confirmation') ?? '')
         if (password !== confirmation) {
-          setErrorMessage('Le password non coincidono.')
+          setErrorMessage('The passwords do not match.')
           return
         }
         await updatePassword(password)
@@ -57,14 +57,14 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
         if (session) {
           navigate('/fyp', { replace: true })
         } else {
-          setSuccessMessage('Account creato. Controlla la tua email per confermare la registrazione, poi accedi.')
+          setSuccessMessage('Account created. Check your email to confirm your registration, then sign in.')
         }
       } else {
         await signIn(email, password)
         navigate('/fyp', { replace: true })
       }
     } catch (error) {
-      setErrorMessage(error.message || 'Si è verificato un errore. Riprova.')
+      setErrorMessage(error.message || 'Something went wrong. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -73,7 +73,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
   async function requestPasswordReset() {
     const email = document.getElementById('auth-email')?.value.trim()
     if (!email) {
-      setErrorMessage('Inserisci la tua email per ricevere il link di reimpostazione.')
+      setErrorMessage('Enter your email to receive a password reset link.')
       return
     }
 
@@ -82,9 +82,9 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
     setIsSubmitting(true)
     try {
       await sendPasswordReset(email)
-      setSuccessMessage('Se esiste un account con questa email, riceverai un link per reimpostare la password.')
+      setSuccessMessage('If an account exists for this email, you will receive a password reset link.')
     } catch (error) {
-      setErrorMessage(error.message || 'Impossibile inviare il link. Riprova.')
+      setErrorMessage(error.message || 'Could not send the link. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -114,10 +114,10 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
         </section>
         <section className="auth-card">
           <header className="auth-header">
-            <h1>{isResetPassword ? 'Scegli una nuova password.' : isSignup ? 'Create your account.' : 'Welcome back.'}</h1>
+            <h1>{isResetPassword ? 'Choose a new password.' : isSignup ? 'Create your account.' : 'Welcome back.'}</h1>
             <p>
               {isResetPassword
-                ? 'Aggiorna la password del tuo account.'
+                ? 'Update your account password.'
                 : isSignup
                 ? 'Post a match and find the player your team needs.'
                 : 'Find matches and join teams looking for one more player.'}
@@ -126,12 +126,12 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
 
           {!isConfigured && (
             <p className="auth-feedback auth-feedback--error" role="alert">
-              Supabase non è ancora configurato. Copia <code>.env.example</code> in <code>.env.local</code> e inserisci URL e chiave anonima del progetto.
+              Supabase is not configured yet. Copy <code>.env.example</code> to <code>.env.local</code> and add your project URL and publishable key.
             </p>
           )}
           {isResetPassword && !recoveryMode && (
             <p className="auth-feedback auth-feedback--error" role="alert">
-              Apri il link ricevuto via email per reimpostare la password.
+              Open the link in your email to reset your password.
             </p>
           )}
           {errorMessage && <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>}
@@ -141,26 +141,26 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
               <>
                 <div className="auth-profile-grid">
                   <div className="auth-field">
-                    <label htmlFor="auth-name">Nome</label>
+                    <label htmlFor="auth-name">First name</label>
                     <div className="auth-input-wrap">
                       <UserRound aria-hidden="true" />
-                      <input id="auth-name" name="nome" required type="text" autoComplete="given-name" />
+                      <input id="auth-name" name="nome" maxLength={80} required type="text" autoComplete="given-name" />
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-surname">Cognome</label>
+                    <label htmlFor="auth-surname">Last name</label>
                     <div className="auth-input-wrap">
-                      <input id="auth-surname" name="cognome" required type="text" autoComplete="family-name" />
+                      <input id="auth-surname" name="cognome" maxLength={80} required type="text" autoComplete="family-name" />
                     </div>
                   </div>
                   <div className="auth-field">
                     <label htmlFor="auth-username">Username</label>
                     <div className="auth-input-wrap">
-                      <input id="auth-username" name="username" required type="text" autoComplete="username" />
+                      <input id="auth-username" name="username" maxLength={30} pattern="[A-Za-z0-9_.]+" required type="text" autoComplete="username" />
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-fiscal-code">Codice fiscale</label>
+                    <label htmlFor="auth-fiscal-code">Italian tax code</label>
                     <div className="auth-input-wrap">
                       <input
                         autoCapitalize="characters"
@@ -177,30 +177,30 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-birth-date">Data di nascita</label>
+                    <label htmlFor="auth-birth-date">Date of birth</label>
                     <div className="auth-input-wrap">
                       <input id="auth-birth-date" name="data_nascita" type="date" />
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-level">Livello di gioco</label>
+                    <label htmlFor="auth-level">Playing level</label>
                     <div className="auth-input-wrap">
                       <select id="auth-level" name="livello_gioco" defaultValue="">
-                        <option value="">Seleziona</option>
-                        <option value="principiante">Principiante</option>
-                        <option value="intermedio">Intermedio</option>
-                        <option value="avanzato">Avanzato</option>
+                        <option value="">Select</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
                       </select>
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-phone">Telefono (opzionale)</label>
+                    <label htmlFor="auth-phone">Phone (optional)</label>
                     <div className="auth-input-wrap">
                       <input autoComplete="tel" id="auth-phone" name="numero_di_telefono" type="tel" />
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-instagram">Instagram (opzionale)</label>
+                    <label htmlFor="auth-instagram">Instagram (optional)</label>
                     <div className="auth-input-wrap">
                       <input id="auth-instagram" name="instagram_username" type="text" />
                     </div>
@@ -228,10 +228,10 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
 
             <div className="auth-field">
               <div className="auth-label-row">
-                <label htmlFor="auth-password">{isResetPassword ? 'Nuova password' : 'Password'}</label>
+                <label htmlFor="auth-password">{isResetPassword ? 'New password' : 'Password'}</label>
                 {!isSignup && !isResetPassword && (
                   <button className="auth-muted-link" onClick={requestPasswordReset} type="button">
-                    Password dimenticata?
+                    Forgot password?
                   </button>
                 )}
               </div>
@@ -258,7 +258,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
             </div>
             {isResetPassword && (
               <div className="auth-field">
-                <label htmlFor="auth-password-confirmation">Conferma password</label>
+                <label htmlFor="auth-password-confirmation">Confirm password</label>
                 <div className="auth-input-wrap">
                   <LockKeyhole aria-hidden="true" />
                   <input
@@ -274,7 +274,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
             )}
 
             <button className="auth-submit" disabled={!isConfigured || isSubmitting || (isResetPassword && !recoveryMode)} type="submit">
-              {isSubmitting ? 'Attendi...' : isResetPassword ? 'Aggiorna password' : isSignup ? 'Crea account' : 'Accedi'}
+              {isSubmitting ? 'Please wait…' : isResetPassword ? 'Update password' : isSignup ? 'Create account' : 'Sign in'}
               <ArrowRight aria-hidden="true" />
             </button>
           </form>
@@ -283,7 +283,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
             <p>
               {isSignup ? 'Already have an account? ' : "Don't have an account? "}
               <Link to={destination} onClick={transitionToPage}>
-                {isSignup ? 'Login' : 'Signup'}
+                {isSignup ? 'Sign in' : 'Sign up'}
               </Link>
             </p>
           </div>}

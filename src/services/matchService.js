@@ -2,9 +2,26 @@ import { supabase } from '../lib/supabaseClient'
 
 function getClient() {
   if (!supabase) {
-    throw new Error('Supabase non è configurato.')
+    throw new Error('Supabase is not configured.')
   }
   return supabase
+}
+
+function getEnglishError(error) {
+  const knownErrors = {
+    'Devi accedere per aggiungere un campo.': 'Sign in to add a venue.',
+    'Completa correttamente tutti i dati del campo.': 'Please complete all venue details.',
+    'Non è stato trovato il tuo profilo.': 'Your profile could not be found.',
+    'La squadra deve avere almeno un posto disponibile.': 'The team must have at least one available place.',
+    'La data della partita deve essere futura.': 'The match date must be in the future.',
+    'Seleziona un campo disponibile.': 'Choose an available venue.',
+    'Seleziona uno sport valido.': 'Choose a valid sport.',
+    'La partita non esiste.': 'This match could not be found.',
+    'Questa partita non accetta più iscrizioni.': 'This match is no longer accepting registrations.',
+    'Sei già iscritto a questa partita.': 'You have already joined this match.',
+    'La squadra è al completo.': 'This team is full.',
+  }
+  return new Error(knownErrors[error.message] || error.message)
 }
 
 export async function getMatches() {
@@ -22,22 +39,27 @@ export async function getMatches() {
     .order('data_partita', { ascending: true })
     .order('ora_partita', { ascending: true })
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
 
   return data.map((match) => ({
     id: match.id_post_partita,
     author: match.autore_username ?? `${match.autore_nome} ${match.autore_cognome}`.trim(),
     createdAt: match.data_creato,
     image: match.immagine || null,
-    imageAlt: `Campo ${match.nome_campo}`,
-    sport: match.nome_sport,
+    imageAlt: `${match.nome_campo} venue`,
+    sport: ({
+      Calcio: 'Football',
+      Basket: 'Basketball',
+      Pallavolo: 'Volleyball',
+      Tennis: 'Tennis',
+    })[match.nome_sport] ?? match.nome_sport,
     title: match.titolo,
     matchDate: match.data_partita,
     matchTime: match.ora_partita.slice(0, 5),
-    status: match.stato,
+    status: match.stato === 'aperto' ? 'open' : match.stato === 'completo' ? 'full' : 'cancelled',
     playersNeeded: match.numero_mancanti,
     maxPlayers: match.max_giocatori,
-    ageRange: match.eta_richiesta || 'Tutte le età',
+    ageRange: match.eta_richiesta || 'All ages',
     hourlyRate: Number(match.tariffa_oraria),
     fieldStatus: match.chiuso_o_aperto ? 'open' : 'closed',
     description: match.descrizione,
@@ -54,7 +76,7 @@ export async function getSports() {
     .select('nome_sport')
     .order('nome_sport')
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
   return data.map(({ nome_sport: name }) => name)
 }
 
@@ -68,7 +90,7 @@ export async function getFields() {
     .eq('chiuso_o_aperto', true)
     .order('nome')
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
   return data
 }
 
@@ -83,7 +105,7 @@ export async function createField(values) {
     p_citta: values.city,
   })
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
   return data
 }
 
@@ -99,13 +121,13 @@ export async function createMatch(values) {
     p_nome_sport: values.sport,
   })
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
   return data
 }
 
 export async function getMyMatchIds() {
   const { data, error } = await getClient().rpc('mie_iscrizioni')
-  if (error) throw error
+  if (error) throw getEnglishError(error)
   return new Set(data.map(({ id_post_partita: id }) => String(id)))
 }
 
@@ -115,5 +137,5 @@ export async function joinMatch(matchId, comment) {
     p_commento: comment || null,
   })
 
-  if (error) throw error
+  if (error) throw getEnglishError(error)
 }
