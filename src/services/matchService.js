@@ -1,0 +1,119 @@
+import { supabase } from '../lib/supabaseClient'
+
+function getClient() {
+  if (!supabase) {
+    throw new Error('Supabase non è configurato.')
+  }
+  return supabase
+}
+
+export async function getMatches() {
+  const { data, error } = await getClient()
+    .from('partite_feed')
+    .select(`
+      id_post_partita, titolo, stato, ora_partita, data_partita,
+      eta_richiesta, numero_mancanti, data_creato, descrizione,
+      nome_sport, max_giocatori, nome_campo, immagine, tariffa_oraria,
+      chiuso_o_aperto, nome_quartiere, citta, autore_nome, autore_cognome,
+      autore_username
+    `)
+    .gte('data_partita', new Date().toISOString().slice(0, 10))
+    .neq('stato', 'annullato')
+    .order('data_partita', { ascending: true })
+    .order('ora_partita', { ascending: true })
+
+  if (error) throw error
+
+  return data.map((match) => ({
+    id: match.id_post_partita,
+    author: match.autore_username ?? `${match.autore_nome} ${match.autore_cognome}`.trim(),
+    createdAt: match.data_creato,
+    image: match.immagine || null,
+    imageAlt: `Campo ${match.nome_campo}`,
+    sport: match.nome_sport,
+    title: match.titolo,
+    matchDate: match.data_partita,
+    matchTime: match.ora_partita.slice(0, 5),
+    status: match.stato,
+    playersNeeded: match.numero_mancanti,
+    maxPlayers: match.max_giocatori,
+    ageRange: match.eta_richiesta || 'Tutte le età',
+    hourlyRate: Number(match.tariffa_oraria),
+    fieldStatus: match.chiuso_o_aperto ? 'open' : 'closed',
+    description: match.descrizione,
+    venue: match.nome_campo,
+    area: [match.nome_quartiere, match.citta]
+      .filter(Boolean)
+      .join(', '),
+  }))
+}
+
+export async function getSports() {
+  const { data, error } = await getClient()
+    .from('sport')
+    .select('nome_sport')
+    .order('nome_sport')
+
+  if (error) throw error
+  return data.map(({ nome_sport: name }) => name)
+}
+
+export async function getFields() {
+  const { data, error } = await getClient()
+    .from('campo')
+    .select(`
+      id_campo, nome, tariffa_oraria, chiuso_o_aperto,
+      zona:zona!campo_nome_quartiere_fkey(nome_quartiere, citta)
+    `)
+    .eq('chiuso_o_aperto', true)
+    .order('nome')
+
+  if (error) throw error
+  return data
+}
+
+export async function createField(values) {
+  const { data, error } = await getClient().rpc('crea_campo', {
+    p_nome: values.name,
+    p_via: values.street,
+    p_immagine: values.image || null,
+    p_tariffa_oraria: Number(values.hourlyRate),
+    p_nome_quartiere: values.neighborhood,
+    p_cap: values.postalCode,
+    p_citta: values.city,
+  })
+
+  if (error) throw error
+  return data
+}
+
+export async function createMatch(values) {
+  const { data, error } = await getClient().rpc('crea_post_partita', {
+    p_titolo: values.title,
+    p_descrizione: values.description,
+    p_data_partita: values.date,
+    p_ora_partita: values.time,
+    p_eta_richiesta: values.ageRange,
+    p_numero_mancanti: Number(values.maxPlayers),
+    p_id_campo: Number(values.fieldId),
+    p_nome_sport: values.sport,
+  })
+
+  if (error) throw error
+  return data
+}
+
+export async function getMyMatchIds() {
+  const { data, error } = await getClient().rpc('mie_iscrizioni')
+  if (error) throw error
+  return new Set(data.map(({ id_post_partita: id }) => String(id)))
+}
+
+export async function joinMatch(matchId, comment) {
+  const { error } = await getClient().rpc('iscriviti_a_partita', {
+    p_id_post_partita: Number(matchId),
+    p_commento: comment || null,
+  })
+
+  if (error) throw error
+}

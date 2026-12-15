@@ -130,9 +130,13 @@ body {
 }
 
 .auth-muted-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #707070;
   font-weight: 400;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .auth-muted-link:hover {
@@ -173,6 +177,49 @@ body {
   color: #1c1c1c;
   font: inherit;
   font-size: 18px;
+}
+
+.auth-input-wrap select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1c1c1c;
+  font: inherit;
+  font-size: 16px;
+}
+
+.auth-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.auth-feedback {
+  margin: 0 0 16px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.auth-feedback--error {
+  border: 1px solid #f3b4b4;
+  background: #fff1f1;
+  color: #8d1717;
+}
+
+.auth-feedback--success {
+  border: 1px solid #a6d8b2;
+  background: #f0fff3;
+  color: #17652a;
+}
+
+.auth-feedback code {
+  border-radius: 4px;
+  background: rgb(0 0 0 / 6%);
+  padding: 1px 4px;
 }
 
 .auth-input-wrap input::placeholder {
@@ -218,6 +265,7 @@ body {
 
 .auth-submit {
   display: flex;
+  width: 100%;
   height: 61px;
   align-items: center;
   justify-content: center;
@@ -229,11 +277,18 @@ body {
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
+  border: 0;
+  cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .auth-submit:hover {
   background: #333;
+}
+
+.auth-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .auth-submit:active {
@@ -343,4 +398,28 @@ h2 {
 
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
+}
+
+.match-form-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+  background: #f7f7f7;
+  padding: 11px 12px;
+  color: #1c1c1c;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.match-form-input:focus {
+  border-color: #1c1c1c;
+  box-shadow: 0 0 0 1px #1c1c1c;
+}
+
+@media (max-width: 520px) {
+  .auth-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
