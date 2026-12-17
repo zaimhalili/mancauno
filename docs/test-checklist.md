@@ -41,7 +41,7 @@ Run this checklist against a Supabase staging project after applying all migrati
 - Build and preview on localhost; verify manifest, install prompt, icons, and standalone launch.
 - Reload while offline: the app shell should open, while Supabase-backed data should report that a connection is needed rather than showing stale or invented data.
 - Check the feed, match dialog, profile, inbox, and chat at narrow mobile width and desktop width; confirm no horizontal overflow and all controls remain reachable.
-- Verify the selected light/dark theme persists after reload. Trigger authentication, feed, match, profile, and chat errors and successes; confirm each notice is shown at the top center, is readable, disappears automatically, and is not duplicated as inline page text.
+- Verify the selected light/dark theme persists after reload. Trigger authentication, feed, match, profile, and chat errors and confirm they are logged to the browser console without appearing in the interface. Confirm success notices appear at the top center and dismiss automatically.
 
 ## Current automated checks
 

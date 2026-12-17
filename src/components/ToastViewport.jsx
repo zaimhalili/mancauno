@@ -18,10 +18,8 @@ function ToastViewport() {
 
   return (
     <div
-      className={`toast-enter fixed left-1/2 top-4 z-[1000] max-w-[calc(100vw-2rem)] rounded-xl px-5 py-3 text-center text-sm font-semibold text-white ${
-        notification.tone === 'success' ? 'bg-green-600' : 'bg-red-600'
-      }`}
-      role={notification.tone === 'success' ? 'status' : 'alert'}
+      className="toast-enter fixed left-1/2 top-4 z-[1000] max-w-[calc(100vw-2rem)] rounded-xl bg-green-600 px-5 py-3 text-center text-sm font-semibold text-white"
+      role="status"
     >
       {notification.message}
     </div>

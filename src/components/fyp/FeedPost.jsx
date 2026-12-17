@@ -73,13 +73,15 @@ function FeedPost({
         return
       } catch (error) {
         if (error.name === 'AbortError') return
+        console.error('Could not share match:', error)
       }
     }
 
     try {
       await navigator.clipboard.writeText(url)
       setShareMessage('Link copied to clipboard.')
-    } catch {
+    } catch (error) {
+      console.error('Could not copy match link:', error)
       setShareMessage(`Copy this link: ${url}`)
     }
   }

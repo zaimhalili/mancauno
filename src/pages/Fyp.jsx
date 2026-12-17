@@ -112,7 +112,7 @@ function Fyp() {
           next.delete(String(matchId))
           return next
         })
-        notify('You left the match.')
+        notify('You left the match.', 'success')
       } else {
         await joinMatch(matchId, comment)
         setJoinedMatchIds((previous) => new Set(previous).add(String(matchId)))

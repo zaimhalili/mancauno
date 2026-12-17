@@ -48,7 +48,7 @@ These are bundled frontend files. User-provided venue and profile images are sto
 - **Appearance:** switch between light and dark themes. The preference is saved locally in the browser.
 - **Progressive Web App:** install the app on supported devices. The app shell can load offline, while authenticated Supabase data requires a network connection.
 - **Responsive layout:** feed, profile, venue and match forms, chat, and navigation adapt to phone and desktop sizes.
-- **User feedback:** success and error notices appear at the top center of the screen and dismiss automatically.
+- **User feedback:** success notices appear at the top center and dismiss automatically. Application errors are written to the browser console, not displayed in the interface.
 
 ### Application routes
 
@@ -77,7 +77,7 @@ These are bundled frontend files. User-provided venue and profile images are sto
 - Supabase Storage stores user-uploaded venue and profile images.
 - `vite-plugin-pwa` generates the web app manifest, service worker, and offline app shell.
 
-The application separates UI components from data access. Match, social, chat, authentication, and image operations are grouped under `src/services`. User-facing errors are normalized in `src/lib/userFacingError.js`; database and diagnostic details are written to the browser console by the service layer.
+The application separates UI components from data access. Match, social, chat, authentication, and image operations are grouped under `src/services`. Errors are normalized and logged in `src/lib/userFacingError.js`; failures are not rendered in the interface.
 
 ### Relational model
 
@@ -245,7 +245,7 @@ Questi file appartengono al frontend. Le immagini caricate dagli utenti per i ca
 - **Aspetto:** alterna tema chiaro e scuro, con preferenza salvata nel browser.
 - **Progressive Web App:** installabile sui dispositivi compatibili. La shell dell'app può caricarsi offline, mentre i dati Supabase autenticati richiedono la connessione.
 - **Interfaccia adattiva:** feed, profilo, moduli, chat e navigazione si adattano a smartphone e desktop.
-- **Messaggi all'utente:** conferme ed errori appaiono in alto al centro dello schermo e scompaiono automaticamente.
+- **Messaggi all'utente:** le conferme di successo appaiono in alto al centro e scompaiono automaticamente. Gli errori applicativi sono registrati nella console del browser, non mostrati nell'interfaccia.
 
 ### Percorsi dell'applicazione
 
@@ -274,7 +274,7 @@ Questi file appartengono al frontend. Le immagini caricate dagli utenti per i ca
 - Supabase Storage contiene le immagini caricate dagli utenti.
 - `vite-plugin-pwa` genera manifest, service worker e shell offline.
 
-I componenti dell'interfaccia sono separati dall'accesso ai dati. Le operazioni per partite, social, chat, autenticazione e immagini sono raccolte in `src/services`. Gli errori mostrati all'utente vengono normalizzati in `src/lib/userFacingError.js`; i dettagli tecnici e diagnostici vengono scritti nella console dal livello dei servizi.
+I componenti dell'interfaccia sono separati dall'accesso ai dati. Le operazioni per partite, social, chat, autenticazione e immagini sono raccolte in `src/services`. Gli errori vengono normalizzati e registrati in `src/lib/userFacingError.js`; i problemi non vengono mostrati nell'interfaccia.
 
 ### Modello relazionale
 

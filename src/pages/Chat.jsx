@@ -52,7 +52,8 @@ function Chat() {
     let active = true
     getSocialProfile(username).then((profile) => {
       if (active) setPeerResult({ username, profile })
-    }).catch(() => {
+    }).catch((error) => {
+      console.error('Could not load chat profile:', error)
       if (active) setPeerResult({ username, profile: null })
     })
     return () => {
