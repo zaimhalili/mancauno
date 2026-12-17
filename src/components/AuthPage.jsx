@@ -41,12 +41,6 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
   const isCalculatingCodiceFiscale = hasFiscalDetails && !currentFiscalResult
 
   useEffect(() => {
-    if (!isConfigured) {
-      notify('Supabase is not configured. Add the project URL and publishable key to the environment, then restart the app.')
-    }
-  }, [isConfigured])
-
-  useEffect(() => {
     if (isResetPassword && !recoveryMode) {
       notify('Open the link in your email to reset your password.')
     }

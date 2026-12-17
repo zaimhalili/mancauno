@@ -144,7 +144,7 @@ VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
 
-These are browser-visible configuration values. Do not add a service-role key or other secret to a `VITE_` variable.
+These are browser-visible configuration values. Do not add a service-role key or other secret to a `VITE_` variable. The client also accepts `NEXT_PUBLIC_SUPABASE_URL` with either `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_URL` with either `SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY`. Only public client keys are read.
 
 #### Database setup
 
@@ -190,7 +190,7 @@ The project is configured for a root-path Vercel deployment:
 
 1. Import the Git repository into Vercel and select the Vite framework preset.
 2. Use `npm run build` as the build command and `dist` as the output directory.
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Vercel environment for each required deployment target.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Vercel Production environment, or ensure the Supabase integration provides either the `SUPABASE_*` or `NEXT_PUBLIC_SUPABASE_*` URL and public client key pair.
 4. Add the deployed password recovery URL to Supabase Auth's allowed redirect URLs.
 5. Redeploy after changing environment variables.
 
@@ -341,7 +341,7 @@ VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
 
-Questi valori sono visibili nel browser. Non inserire una chiave `service_role` o altri segreti in una variabile `VITE_`.
+Questi valori sono visibili nel browser. Non inserire una chiave `service_role` o altri segreti in una variabile `VITE_`. Il client accetta anche `NEXT_PUBLIC_SUPABASE_URL` insieme a `NEXT_PUBLIC_SUPABASE_ANON_KEY` oppure `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, e `SUPABASE_URL` insieme a `SUPABASE_ANON_KEY` oppure `SUPABASE_PUBLISHABLE_KEY`. Vengono lette soltanto chiavi client pubbliche.
 
 #### Configurazione del database
 
@@ -387,7 +387,7 @@ Il progetto è configurato per un deploy Vercel dalla root del dominio:
 
 1. Importare il repository in Vercel e selezionare il preset Vite.
 2. Usare `npm run build` come comando di build e `dist` come cartella di output.
-3. Aggiungere `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` all'ambiente Vercel per ciascun target desiderato.
+3. Aggiungere `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` all'ambiente Production di Vercel, oppure verificare che l'integrazione Supabase fornisca una coppia URL/chiave pubblica `SUPABASE_*` o `NEXT_PUBLIC_SUPABASE_*`.
 4. Inserire l'URL di recupero password del deploy tra i redirect consentiti in Supabase Auth.
 5. Avviare un nuovo deploy dopo aver modificato le variabili ambiente.
 

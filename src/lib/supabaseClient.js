@@ -1,17 +1,18 @@
 import { createClient } from '@supabase/supabase-js'
+import { resolveSupabaseConfig } from './supabaseConfig'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const { url: supabaseUrl, anonKey: supabaseAnonKey } = resolveSupabaseConfig(import.meta.env)
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
+
+if (!isSupabaseConfigured) {
+  console.error('[Mancauno] Supabase configuration is missing from this build.', {
+    hasUrl: Boolean(supabaseUrl),
+    hasPublicClientKey: Boolean(supabaseAnonKey),
+  })
+}
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null
-
-
-
-
-
-
   
