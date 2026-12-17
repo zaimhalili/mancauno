@@ -26,6 +26,10 @@ function getEnglishError(error, fallback, context) {
     'You are already signed up for this match.': 'You are already signed up for this match.',
     'This match is full.': 'This match is full.',
     'You are not signed up for this match.': 'You are not signed up for this match.',
+    'Join the match before adding a reaction.': 'Join the match before adding a reaction.',
+    'Choose one of the available reactions.': 'Choose one of the available reactions.',
+    'Sign in to view your match registrations.': 'Sign in to view your match registrations.',
+    'Sign in to react to a match.': 'Sign in to react to a match.',
   }
   return getUserFacingError(error, fallback, context, knownErrors)
 }
@@ -138,6 +142,25 @@ export async function getMyMatchIds() {
   const { data, error } = await getClient().rpc('mie_iscrizioni')
   if (error) throw getEnglishError(error, 'We could not load your match registrations. Please try again.', 'Failed to load registrations')
   return new Set(data.map(({ id_post_partita: id }) => String(id)))
+}
+
+export async function getMyMatchReactions() {
+  const { data, error } = await getClient().rpc('mie_reazioni_iscrizioni')
+  if (error) {
+    throw getEnglishError(error, 'We could not load your match reactions. Please try again.', 'Failed to load match reactions')
+  }
+  return new Map(data.map(({ id_post_partita: id, reazione: reaction }) => [String(id), reaction]))
+}
+
+export async function setMatchReaction(matchId, reaction) {
+  const { error } = await getClient().rpc('imposta_reazione_iscrizione', {
+    p_id_post_partita: Number(matchId),
+    p_reazione: reaction,
+  })
+
+  if (error) {
+    throw getEnglishError(error, 'We could not save your reaction. Please try again.', 'Failed to save match reaction')
+  }
 }
 
 export async function joinMatch(matchId, comment) {

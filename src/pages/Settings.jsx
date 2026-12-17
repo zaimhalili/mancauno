@@ -1,4 +1,5 @@
-import { Moon, Sun } from 'lucide-react'
+import { ArrowRight, Moon, Sun, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import SocialLayout from '../components/social/SocialLayout'
 import { useTheme } from '../context/useTheme'
 
@@ -39,6 +40,19 @@ function Settings() {
             )}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="profile-settings-heading" className="rounded-2xl border border-(--glass-border) p-5">
+        <Link className="flex items-center gap-4" to="/profile">
+          <UserRound aria-hidden="true" className="shrink-0 text-(--accent)" size={22} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-semibold" id="profile-settings-heading">Profile and account</span>
+            <span className="mt-1 block text-sm text-(--text)/65">
+              Update your profile photo and manage your followers and following.
+            </span>
+          </span>
+          <ArrowRight aria-hidden="true" className="shrink-0 text-(--text)/55" size={19} />
+        </Link>
       </section>
     </SocialLayout>
   )

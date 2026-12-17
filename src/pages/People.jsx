@@ -1,31 +1,44 @@
 import { useEffect, useState } from 'react'
-import { Search, UsersRound } from 'lucide-react'
+import { Search, UsersRound, X } from 'lucide-react'
 import PlayerCard from '../components/social/PlayerCard'
 import SocialLayout from '../components/social/SocialLayout'
 import { followPlayer, searchPlayers, unfollowPlayer } from '../services/socialService'
 
 function People() {
   const [query, setQuery] = useState('')
-  const [players, setPlayers] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
+  const [searchResult, setSearchResult] = useState({
+    query: '',
+    players: [],
+    loading: false,
+    error: '',
+  })
   const [busyUsername, setBusyUsername] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
+  const searchQuery = query.trim().replace(/^@/, '').replace(/\s+/g, ' ')
+  const players = searchResult.query === searchQuery ? searchResult.players : []
+  const isLoading = searchQuery.length >= 2
+    && (searchResult.query !== searchQuery || searchResult.loading)
+  const errorMessage = searchResult.query === searchQuery ? searchResult.error : ''
 
   useEffect(() => {
-    const search = query.trim()
-    if (search.length < 2) return undefined
+    if (searchQuery.length < 2) return undefined
 
     let active = true
     const timer = window.setTimeout(async () => {
-      setIsLoading(true)
-      setErrorMessage('')
+      setSearchResult({ query: searchQuery, players: [], loading: true, error: '' })
       try {
-        const results = await searchPlayers(search)
-        if (active) setPlayers(results)
+        const results = await searchPlayers(searchQuery)
+        if (active) {
+          setSearchResult({ query: searchQuery, players: results, loading: false, error: '' })
+        }
       } catch (error) {
-        if (active) setErrorMessage(error.message || 'Could not search for players.')
-      } finally {
-        if (active) setIsLoading(false)
+        if (active) {
+          setSearchResult({
+            query: searchQuery,
+            players: [],
+            loading: false,
+            error: error.message || 'Could not search for players.',
+          })
+        }
       }
     }, 250)
 
@@ -33,18 +46,19 @@ function People() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [query])
+  }, [searchQuery])
 
   async function toggleFollow(username, isFollowing) {
     setBusyUsername(username)
-    setErrorMessage('')
     try {
       if (isFollowing) {
         await unfollowPlayer(username)
       } else {
         await followPlayer(username)
       }
-      setPlayers((current) => current.map((player) => (
+      setSearchResult((current) => ({
+        ...current,
+        players: current.players.map((player) => (
         player.username === username
           ? {
               ...player,
@@ -52,9 +66,13 @@ function People() {
               followers_count: player.followers_count + (isFollowing ? -1 : 1),
             }
           : player
-      )))
+        )),
+      }))
     } catch (error) {
-      setErrorMessage(error.message || 'Could not update your follow.')
+      setSearchResult((current) => ({
+        ...current,
+        error: error.message || 'Could not update your follow.',
+      }))
     } finally {
       setBusyUsername('')
     }
@@ -65,7 +83,9 @@ function People() {
       <header>
         <p className="text-sm font-medium text-(--accent)">Community</p>
         <h1 className="mt-1 text-2xl font-semibold">Find players</h1>
-        <p className="mt-2 text-sm text-(--text)/65">Search by name or username and follow players to keep up with them.</p>
+        <p className="mt-2 text-sm text-(--text)/65">
+          Search first name, surname, full name, or username. Use @ to search by username.
+        </p>
       </header>
 
       <label className="flex items-center gap-3 rounded-2xl border border-(--glass-border) bg-(--text)/5 px-4 py-3 focus-within:border-(--text)/40">
@@ -76,18 +96,28 @@ function People() {
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-(--text)/45"
           maxLength={60}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search name or username"
+          placeholder="Name, surname, or @username"
           type="search"
           value={query}
         />
+        {query && (
+          <button
+            aria-label="Clear search"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-(--text)/55 transition hover:bg-(--text)/10 hover:text-(--text)"
+            onClick={() => setQuery('')}
+            type="button"
+          >
+            <X aria-hidden="true" size={17} />
+          </button>
+        )}
       </label>
 
-      {query.trim().length >= 2 && errorMessage && (
+      {searchQuery.length >= 2 && errorMessage && (
         <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
       )}
       {isLoading ? (
         <p className="py-8 text-center text-sm text-(--text)/60">Searching players…</p>
-      ) : query.trim().length < 2 ? (
+      ) : searchQuery.length < 2 ? (
         <div className="rounded-3xl border border-dashed border-(--glass-border) px-6 py-10 text-center">
           <UsersRound aria-hidden="true" className="mx-auto text-(--accent)" size={28} />
           <p className="mt-3 text-sm text-(--text)/65">Enter at least 2 characters to search.</p>

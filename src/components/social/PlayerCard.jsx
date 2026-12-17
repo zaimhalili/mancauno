@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import PlayerAvatar from './PlayerAvatar'
 
 function PlayerCard({ player, isFollowing, isSelf = false, isBusy = false, onToggleFollow }) {
   const fullName = [player.nome, player.cognome].filter(Boolean).join(' ')
@@ -6,9 +7,7 @@ function PlayerCard({ player, isFollowing, isSelf = false, isBusy = false, onTog
   return (
     <article className="flex items-center justify-between gap-3 rounded-2xl border border-(--glass-border) p-4">
       <Link className="flex min-w-0 items-center gap-3 text-(--text)" to={`/profile/${encodeURIComponent(player.username)}`}>
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--accent)/15 font-semibold text-(--accent)">
-          {player.nome?.slice(0, 1).toUpperCase() || player.username?.slice(0, 1).toUpperCase()}
-        </span>
+        <PlayerAvatar className="size-11" player={player} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{fullName || player.username}</span>
           <span className="block truncate text-xs text-(--text)/60">@{player.username}</span>

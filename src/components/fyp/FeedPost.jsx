@@ -19,6 +19,7 @@ const fallbackImages = {
   Volleyball: volleyballCourt,
   default: footballPitch,
 }
+const reactions = ['👍', '🔥', '💪', '⚽', '🏀', '🎾', '🏐']
 
 function formatDate(date) {
   return new Intl.DateTimeFormat('en-GB', {
@@ -27,7 +28,16 @@ function formatDate(date) {
   }).format(new Date(`${date.slice(0, 10)}T12:00:00`))
 }
 
-function FeedPost({ post, hasJoined, isJoining, isOwnPost, onJoin }) {
+function FeedPost({
+  post,
+  hasJoined,
+  isJoining,
+  isOwnPost,
+  myReaction,
+  isReacting,
+  onJoin,
+  onSetReaction,
+}) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [comment, setComment] = useState('')
   const [shareMessage, setShareMessage] = useState('')
@@ -106,11 +116,11 @@ function FeedPost({ post, hasJoined, isJoining, isOwnPost, onJoin }) {
         </div>
         <p className="line-clamp-2 text-sm leading-5 text-(--text)/75">{post.description}</p>
         <p className="mt-2 text-xs text-(--text)/55">
-          {post.sport} · {post.area || post.venue} · {post.playersNeeded} places left
+          {post.sport} · {post.area || post.venue} · {post.playersNeeded} {post.playersNeeded === 1 ? 'place' : 'places'} left
         </p>
-        <div className="mt-4 grid gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <button
-            className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
               hasJoined
                 ? 'border border-(--glass-border) text-(--text) hover:bg-(--text)/5'
                 : 'bg-(--text) text-(--bg) hover:bg-(--text)/80'
@@ -123,7 +133,7 @@ function FeedPost({ post, hasJoined, isJoining, isOwnPost, onJoin }) {
           </button>
           <button
             aria-expanded={isExpanded}
-            className="w-full rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
+            className="rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
             onClick={() => setIsExpanded((expanded) => !expanded)}
             type="button"
           >
@@ -169,6 +179,41 @@ function FeedPost({ post, hasJoined, isJoining, isOwnPost, onJoin }) {
                   value={comment}
                 />
               </label>
+            )}
+            {hasJoined && (
+              <div className="col-span-2">
+                <p className="mb-2 text-xs font-medium text-(--text)/65">Your match reaction</p>
+                <div className="flex flex-wrap gap-2">
+                  {reactions.map((reaction) => (
+                    <button
+                      aria-label={`React with ${reaction}`}
+                      aria-pressed={myReaction === reaction}
+                      className={`flex size-10 items-center justify-center rounded-full border text-lg transition hover:bg-(--text)/5 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        myReaction === reaction
+                          ? 'border-(--accent) bg-(--accent)/15'
+                          : 'border-(--glass-border)'
+                      }`}
+                      disabled={isReacting}
+                      key={reaction}
+                      onClick={() => onSetReaction(post.id, reaction)}
+                      title={reaction}
+                      type="button"
+                    >
+                      {reaction}
+                    </button>
+                  ))}
+                  {myReaction && (
+                    <button
+                      className="rounded-full px-3 text-xs text-(--text)/60 hover:bg-(--text)/5 disabled:opacity-50"
+                      disabled={isReacting}
+                      onClick={() => onSetReaction(post.id, null)}
+                      type="button"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
             {post.authorUsername && !isOwnPost && (
               <Link

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './components/AuthPage'
 import Chat from './pages/Chat'
+import Chats from './pages/Chats'
 import Connections from './pages/Connections'
 import Fyp from './pages/Fyp'
 import Login from './pages/Login'
@@ -37,6 +38,7 @@ function App() {
         <Route path="/profile/:username/followers" element={<ProtectedRoute><Connections type="followers" /></ProtectedRoute>} />
         <Route path="/profile/:username/following" element={<ProtectedRoute><Connections type="following" /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+        <Route path="/chats" element={<ProtectedRoute><Chats /></ProtectedRoute>} />
         <Route path="/chat/:username" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>

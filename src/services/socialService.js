@@ -20,7 +20,7 @@ function getClient() {
 }
 
 export async function getSocialProfile(username = null) {
-  const { data, error } = await getClient().rpc('profilo_social', {
+  const { data, error } = await getClient().rpc('profilo_social_con_avatar', {
     p_username: username,
   })
 
@@ -29,7 +29,7 @@ export async function getSocialProfile(username = null) {
 }
 
 export async function searchPlayers(query) {
-  const { data, error } = await getClient().rpc('cerca_utenti', {
+  const { data, error } = await getClient().rpc('cerca_utenti_intelligente', {
     p_query: query,
   })
 
@@ -38,7 +38,7 @@ export async function searchPlayers(query) {
 }
 
 export async function getFollowers(username = null) {
-  const { data, error } = await getClient().rpc('lista_followers', {
+  const { data, error } = await getClient().rpc('lista_followers_con_avatar', {
     p_username: username,
     p_limit: 100,
     p_offset: 0,
@@ -49,7 +49,7 @@ export async function getFollowers(username = null) {
 }
 
 export async function getFollowing(username = null) {
-  const { data, error } = await getClient().rpc('lista_seguiti', {
+  const { data, error } = await getClient().rpc('lista_seguiti_con_avatar', {
     p_username: username,
     p_limit: 100,
     p_offset: 0,

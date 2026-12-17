@@ -1,7 +1,7 @@
-import { Compass, House, LogOut, Plus, Settings, UserRound } from 'lucide-react'
+import { Compass, House, MessageCircle, Plus, Settings, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
-function BottomNavigation({ onCreate, onSignOut }) {
+function BottomNavigation({ onCreate }) {
   return (
     <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
       <div className="flex w-full max-w-[24rem] items-center justify-around gap-2 rounded-full border border-(--glass-border) bg-(--bg)/90 px-3 py-3 backdrop-blur-md">
@@ -10,6 +10,9 @@ function BottomNavigation({ onCreate, onSignOut }) {
         </NavLink>
         <NavLink aria-label="Find players" className={({ isActive }) => `flex size-10 items-center justify-center ${isActive ? 'text-(--accent)' : 'text-(--text)/75'}`} to="/people">
           <Compass aria-hidden="true" size={21} />
+        </NavLink>
+        <NavLink aria-label="Chats" className={({ isActive }) => `flex size-10 items-center justify-center ${isActive ? 'text-(--accent)' : 'text-(--text)/75'}`} to="/chats">
+          <MessageCircle aria-hidden="true" size={20} />
         </NavLink>
         {onCreate ? (
           <button
@@ -35,11 +38,6 @@ function BottomNavigation({ onCreate, onSignOut }) {
         <NavLink aria-label="Settings" className={({ isActive }) => `flex size-10 items-center justify-center ${isActive ? 'text-(--accent)' : 'text-(--text)/75'}`} to="/settings">
           <Settings aria-hidden="true" size={20} />
         </NavLink>
-        {onSignOut && (
-          <button aria-label="Sign out" className="flex size-10 items-center justify-center text-(--text)/75" onClick={onSignOut} type="button">
-            <LogOut aria-hidden="true" size={20} />
-          </button>
-        )}
       </div>
     </nav>
   )

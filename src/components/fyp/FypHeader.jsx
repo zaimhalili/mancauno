@@ -1,7 +1,7 @@
-import { LogOut, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-function FypHeader({ onCreate, onSignOut }) {
+function FypHeader({ onCreate }) {
   return (
     <header className="flex items-center justify-between gap-4 py-5 sm:py-7">
       <Link aria-label="Mancauno home" className="text-[1.65rem] font-semibold tracking-[-0.07em] text-(--text)" to="/fyp">
@@ -15,14 +15,6 @@ function FypHeader({ onCreate, onSignOut }) {
         >
           <Plus aria-hidden="true" size={18} />
           Create a match
-        </button>
-        <button
-          aria-label="Sign out"
-          className="flex size-10 items-center justify-center rounded-full border border-(--glass-border) text-(--text)/80 transition hover:bg-(--text)/5 lg:hidden"
-          onClick={onSignOut}
-          type="button"
-        >
-          <LogOut aria-hidden="true" size={19} />
         </button>
       </div>
     </header>

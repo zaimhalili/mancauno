@@ -1,10 +1,11 @@
-import { Compass, House, LogOut, Settings, UserRound } from 'lucide-react'
+import { Compass, House, LogOut, MessageCircle, Settings, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 function DesktopNav({ onSignOut, user }) {
   const links = [
     { label: 'Matches', icon: House, to: '/fyp', end: true },
     { label: 'Find players', icon: Compass, to: '/people' },
+    { label: 'Chats', icon: MessageCircle, to: '/chats' },
     { label: 'My profile', icon: UserRound, to: '/profile' },
     { label: 'Settings', icon: Settings, to: '/settings' },
   ]

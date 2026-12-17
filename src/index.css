@@ -466,6 +466,25 @@ h2 {
   outline-offset: 2px;
 }
 
+.chat-composer-input {
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  background: transparent;
+  padding: 0.4rem 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  outline: none;
+}
+
+.chat-composer-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .pwa-controls {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));

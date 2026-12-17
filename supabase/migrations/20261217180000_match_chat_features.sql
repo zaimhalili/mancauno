@@ -270,3 +270,5 @@ revoke all on function public.lista_messaggi_chat(bigint)
   from public, anon, authenticated;
 grant execute on function public.annulla_iscrizione_partita(bigint) to authenticated;
 grant execute on function public.lista_messaggi_chat(bigint) to authenticated;
+
+notify pgrst, 'reload schema';

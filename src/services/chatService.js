@@ -9,6 +9,7 @@ const knownChatErrors = {
   'You are not a participant in this conversation.': 'You do not have access to this conversation.',
   'Write a message before sending.': 'Write a message before sending.',
   'Messages must be 2000 characters or fewer.': 'Messages must be 2000 characters or fewer.',
+  'Sign in to view your conversations.': 'Sign in to view your conversations.',
 }
 
 function getClient() {
@@ -32,7 +33,7 @@ export async function getOrCreateOrganizerChat(username) {
 }
 
 export async function getChatMessages(chatId) {
-  const { data, error } = await getClient().rpc('lista_messaggi_chat', {
+  const { data, error } = await getClient().rpc('lista_messaggi_chat_con_avatar', {
     p_id_chat: Number(chatId),
   })
 
@@ -44,7 +45,25 @@ export async function getChatMessages(chatId) {
     text: message.testo,
     sentAt: message.data_ora,
     sender: message.mittente_username,
+    senderAvatarUrl: message.mittente_avatar_url,
     isMine: message.is_mine,
+  }))
+}
+
+export async function getChatList() {
+  const { data, error } = await getClient().rpc('lista_chats_corrente')
+
+  if (error) {
+    throw getChatError(error, 'We could not load your conversations. Please try again.', 'Failed to load chat list')
+  }
+  return data.map((conversation) => ({
+    id: conversation.id_chat,
+    username: conversation.username,
+    firstName: conversation.nome,
+    lastName: conversation.cognome,
+    avatarUrl: conversation.avatar_url,
+    lastMessage: conversation.ultimo_messaggio,
+    lastActivityAt: conversation.ultima_attivita,
   }))
 }
 

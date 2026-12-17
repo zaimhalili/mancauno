@@ -36,7 +36,7 @@ function SocialLayout({ children }) {
         </section>
         <div aria-hidden="true" className="hidden w-44 shrink-0 xl:block" />
       </div>
-      <BottomNavigation onSignOut={handleSignOut} />
+      <BottomNavigation />
     </main>
   )
 }

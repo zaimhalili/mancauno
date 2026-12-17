@@ -10,15 +10,24 @@ import {
   getFields,
   getMatches,
   getMyMatchIds,
+  getMyMatchReactions,
   getSports,
   joinMatch,
+  setMatchReaction,
   unsubscribeFromMatch,
 } from '../services/matchService'
 import { getSocialProfile } from '../services/socialService'
 import { signOut } from '../services/authService'
 
 function fetchFeedData() {
-  return Promise.all([getMatches(), getMyMatchIds(), getFields(), getSports(), getSocialProfile()])
+  return Promise.all([
+    getMatches(),
+    getMyMatchIds(),
+    getFields(),
+    getSports(),
+    getSocialProfile(),
+    getMyMatchReactions(),
+  ])
 }
 
 function Fyp() {
@@ -29,7 +38,9 @@ function Fyp() {
   const [sports, setSports] = useState([])
   const [myUsername, setMyUsername] = useState('')
   const [joinedMatchIds, setJoinedMatchIds] = useState(new Set())
+  const [matchReactions, setMatchReactions] = useState(new Map())
   const [joiningId, setJoiningId] = useState(null)
+  const [reactingId, setReactingId] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -43,12 +54,13 @@ function Fyp() {
 
   const loadData = useCallback(async () => {
     try {
-      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile] = await fetchFeedData()
+      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, nextReactions] = await fetchFeedData()
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
+      setMatchReactions(nextReactions)
       setErrorMessage('')
     } catch (error) {
       setErrorMessage(error.message || 'Could not load matches.')
@@ -59,13 +71,14 @@ function Fyp() {
 
   useEffect(() => {
     let active = true
-    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile]) => {
+    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, nextReactions]) => {
       if (!active) return
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
+      setMatchReactions(nextReactions)
       setErrorMessage('')
     }).catch((error) => {
       if (active) setErrorMessage(error.message || 'Could not load matches.')
@@ -95,6 +108,11 @@ function Fyp() {
           next.delete(String(matchId))
           return next
         })
+        setMatchReactions((previous) => {
+          const next = new Map(previous)
+          next.delete(String(matchId))
+          return next
+        })
         setToast({ message: 'You left the match.', tone: 'error' })
       } else {
         await joinMatch(matchId, comment)
@@ -106,6 +124,27 @@ function Fyp() {
       setToast({ message: error.message || 'We could not update your registration.', tone: 'error' })
     } finally {
       setJoiningId(null)
+    }
+  }
+
+  async function handleSetReaction(matchId, reaction) {
+    setReactingId(matchId)
+    try {
+      await setMatchReaction(matchId, reaction)
+      setMatchReactions((previous) => {
+        const next = new Map(previous)
+        if (reaction) {
+          next.set(String(matchId), reaction)
+        } else {
+          next.delete(String(matchId))
+        }
+        return next
+      })
+      setToast({ message: 'Your reaction was updated.', tone: 'success' })
+    } catch (error) {
+      setToast({ message: error.message || 'We could not save your reaction.', tone: 'error' })
+    } finally {
+      setReactingId(null)
     }
   }
 
@@ -129,7 +168,7 @@ function Fyp() {
       <div className="mx-auto flex min-h-screen w-full max-w-7xl justify-center gap-8 px-4 sm:px-6 lg:gap-10 lg:px-8">
         <DesktopNav onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} user={user} />
         <section aria-label="Available matches" className="flex w-full min-w-0 max-w-2xl flex-col gap-5 pb-28 lg:pb-10">
-          <FypHeader onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} />
+          <FypHeader onCreate={() => setIsCreateOpen(true)} />
           {errorMessage && (
             <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
           )}
@@ -152,8 +191,11 @@ function Fyp() {
                   hasJoined={joinedMatchIds.has(String(match.id))}
                   isJoining={joiningId === match.id}
                   isOwnPost={match.authorUsername === myUsername}
+                  isReacting={reactingId === match.id}
                   key={match.id}
+                  myReaction={matchReactions.get(String(match.id))}
                   onJoin={handleJoin}
+                  onSetReaction={handleSetReaction}
                   post={match}
                 />
               ))}
