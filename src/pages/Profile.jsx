@@ -11,20 +11,34 @@ import {
 function Profile() {
   const { username: routeUsername } = useParams()
   const { user } = useAuth()
-  const [profile, setProfile] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState('')
+  const [profileResult, setProfileResult] = useState({
+    username: null,
+    profile: null,
+    error: '',
+    loading: true,
+  })
   const [isUpdatingFollow, setIsUpdatingFollow] = useState(false)
+  const [followError, setFollowError] = useState('')
+  const routeKey = routeUsername ?? null
+  const isCurrentRoute = profileResult.username === routeKey
+  const profile = isCurrentRoute ? profileResult.profile : null
+  const errorMessage = isCurrentRoute ? profileResult.error : ''
+  const isLoading = !isCurrentRoute || profileResult.loading
 
-  const loadProfile = useCallback(async () => {
+  const loadProfile = useCallback(async (isActive = () => true) => {
     try {
       const nextProfile = await getSocialProfile(routeUsername ?? null)
-      setProfile(nextProfile)
-      setErrorMessage('')
+      if (!isActive()) return
+      setProfileResult({ username: routeUsername ?? null, profile: nextProfile, error: '', loading: false })
     } catch (error) {
-      setErrorMessage(error.message || 'Could not load this profile.')
-    } finally {
-      setIsLoading(false)
+      if (isActive()) {
+        setProfileResult({
+          username: routeUsername ?? null,
+          profile: null,
+          error: error.message || 'Could not load this profile.',
+          loading: false,
+        })
+      }
     }
   }, [routeUsername])
 
@@ -32,13 +46,22 @@ function Profile() {
     let active = true
     getSocialProfile(routeUsername ?? null).then((nextProfile) => {
       if (active) {
-        setProfile(nextProfile)
-        setErrorMessage('')
+        setProfileResult({
+          username: routeUsername ?? null,
+          profile: nextProfile,
+          error: '',
+          loading: false,
+        })
       }
     }).catch((error) => {
-      if (active) setErrorMessage(error.message || 'Could not load this profile.')
-    }).finally(() => {
-      if (active) setIsLoading(false)
+      if (active) {
+        setProfileResult({
+          username: routeUsername ?? null,
+          profile: null,
+          error: error.message || 'Could not load this profile.',
+          loading: false,
+        })
+      }
     })
     return () => {
       active = false
@@ -48,7 +71,7 @@ function Profile() {
   async function toggleFollow() {
     if (!profile || profile.is_self || isUpdatingFollow) return
     setIsUpdatingFollow(true)
-    setErrorMessage('')
+    setFollowError('')
     try {
       if (profile.is_following) {
         await unfollowPlayer(profile.username)
@@ -57,7 +80,7 @@ function Profile() {
       }
       await loadProfile()
     } catch (error) {
-      setErrorMessage(error.message || 'Could not update your follow.')
+      setFollowError(error.message || 'Could not update your follow.')
     } finally {
       setIsUpdatingFollow(false)
     }
@@ -82,7 +105,9 @@ function Profile() {
         <h1 className="mt-1 text-2xl font-semibold">Profile</h1>
       </header>
 
-      {errorMessage && <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>}
+      {(errorMessage || followError) && (
+        <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage || followError}</p>
+      )}
       {isLoading ? (
         <p className="py-10 text-center text-sm text-(--text)/60">Loading profile…</p>
       ) : !profile ? (

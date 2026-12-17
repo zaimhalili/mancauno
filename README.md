@@ -4,16 +4,21 @@ Mancauno helps players find open sports matches, publish a match with its team c
 
 ## Supabase setup
 
-1. In the Supabase project, open **SQL Editor** and run [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), followed by [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql). If you already ran the initial schema, run only the new social profiles migration.
+1. In the Supabase project, open **SQL Editor** and run the migrations in order: [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql), [`supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql`](./supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql), and [`supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql`](./supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql). Existing installations should run only migrations they have not already applied.
 2. Copy `.env.example` to `.env.local`.
 3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` from **Project Settings → API**. Never put a `service_role` key in the browser app.
 4. In **Authentication → URL Configuration**, set the local app URL and allow the `/reset-password` redirect URL.
-5. Start the app with `npm run dev`, then create an account.
-6. Add a venue from **Create a match → Add a venue**. The migration seeds the initial sports list.
+5. To load clearly fictional local demo profiles, venues, follows, and upcoming matches, run [`supabase/seed.sql`](./supabase/seed.sql) in the SQL Editor using the `postgres` role after the migrations. Do not run this development seed with the browser's `anon` or `authenticated` role.
+6. Start the app with `npm run dev`, then create an account.
+7. Add a venue from **Create a match → Add a venue**. The initial migration seeds the sports list.
 
-The database migration creates the ER entities, foreign keys, match/team capacity checks, signup trigger, and row-level security policies. `UTENTE.codice_fiscale` remains the profile primary key; passwords are stored only in Supabase Auth. The profile is associated with its Auth account by email, and the fiscal code and other private profile fields are not selectable by the public feed.
+The database migrations create the ER entities, foreign keys, match/team capacity checks, signup trigger, and row-level security policies. `UTENTE.codice_fiscale` remains the profile primary key; passwords are stored only in Supabase Auth. The profile is associated with its Auth account by email. `partite_feed` is a security-invoker view, so base-table RLS applies to the querying user. A restricted authenticated helper resolves only an author's public name and username; the view does not require granting access to the private fiscal-code join columns. The fiscal code, birth date, sex, and birthplace are not returned by the public profile RPC or selectable by the feed.
+
+Signup calculates the codice fiscale in the browser using name, surname, birth date, sex, and country of birth. Italian birthplaces use the municipality, with an optional province to disambiguate duplicate names; foreign birthplaces use the country. The code is not an official validation and should be checked against the user's documents.
 
 Each match has one associated `GRUPPO`; the group capacity is the maximum player count. A match registration references that match and its group. Match creation and registration use database functions so the group and match are created together and concurrent signups cannot exceed capacity.
+
+Venue photos are represented by the `campo.immagine` text column, which stores an image URL, not binary image data. The venue form accepts a publicly accessible image URL; uploaded files should live in an image host or Supabase Storage, with that URL saved in `campo.immagine`. The bundled `src/assets` images are local feed fallbacks and are not database records.
 
 ## Current application flows
 
@@ -31,5 +36,6 @@ For local PWA testing, run `npm run build` followed by `npm run preview`; instal
 ```sh
 npm run dev
 npm run lint
+npm test
 npm run build
 ```

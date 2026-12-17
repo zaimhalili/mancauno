@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient'
+import { getUserFacingError } from '../lib/userFacingError'
 
 function getClient() {
   if (!supabase) {
@@ -7,7 +8,7 @@ function getClient() {
   return supabase
 }
 
-function getEnglishError(error) {
+function getEnglishError(error, fallback, context) {
   const knownErrors = {
     'Devi accedere per aggiungere un campo.': 'Sign in to add a venue.',
     'Completa correttamente tutti i dati del campo.': 'Please complete all venue details.',
@@ -21,7 +22,7 @@ function getEnglishError(error) {
     'Sei già iscritto a questa partita.': 'You have already joined this match.',
     'La squadra è al completo.': 'This team is full.',
   }
-  return new Error(knownErrors[error.message] || error.message)
+  return getUserFacingError(error, fallback, context, knownErrors)
 }
 
 export async function getMatches() {
@@ -39,7 +40,9 @@ export async function getMatches() {
     .order('data_partita', { ascending: true })
     .order('ora_partita', { ascending: true })
 
-  if (error) throw getEnglishError(error)
+  if (error) {
+    throw getEnglishError(error, 'We could not load matches. Please try again.', 'Failed to load match feed')
+  }
 
   return data.map((match) => ({
     id: match.id_post_partita,
@@ -76,7 +79,7 @@ export async function getSports() {
     .select('nome_sport')
     .order('nome_sport')
 
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not load sports. Please try again.', 'Failed to load sports')
   return data.map(({ nome_sport: name }) => name)
 }
 
@@ -90,7 +93,7 @@ export async function getFields() {
     .eq('chiuso_o_aperto', true)
     .order('nome')
 
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not load venues. Please try again.', 'Failed to load venues')
   return data
 }
 
@@ -105,7 +108,7 @@ export async function createField(values) {
     p_citta: values.city,
   })
 
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not add this venue. Please check the details and try again.', 'Failed to create venue')
   return data
 }
 
@@ -121,13 +124,13 @@ export async function createMatch(values) {
     p_nome_sport: values.sport,
   })
 
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not publish this match. Please check the details and try again.', 'Failed to create match')
   return data
 }
 
 export async function getMyMatchIds() {
   const { data, error } = await getClient().rpc('mie_iscrizioni')
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not load your match registrations. Please try again.', 'Failed to load registrations')
   return new Set(data.map(({ id_post_partita: id }) => String(id)))
 }
 
@@ -137,5 +140,5 @@ export async function joinMatch(matchId, comment) {
     p_commento: comment || null,
   })
 
-  if (error) throw getEnglishError(error)
+  if (error) throw getEnglishError(error, 'We could not join this match. Please try again.', 'Failed to join match')
 }

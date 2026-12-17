@@ -28,7 +28,7 @@ function DesktopNav({ onSignOut, user }) {
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto flex flex-col gap-4 border-t border-(--glass-border) pt-5">
+      <div className="mt-auto flex flex-col gap-4 pt-5">
         <p className="truncate px-3 text-sm text-(--text)/65">{user?.email}</p>
         <button
           className="flex items-center gap-4 rounded-xl px-3 py-3 text-left text-sm text-(--text)/70 transition hover:bg-(--text)/5 hover:text-(--text)"

@@ -14,7 +14,7 @@ function BottomNavigation({ onCreate, onSignOut }) {
         {onCreate ? (
           <button
             aria-label="Create a match"
-            className="flex size-11 items-center justify-center rounded-full bg-(--text) text-(--bg) transition hover:bg-(--text)/80"
+            className="flex size-11 items-center justify-center rounded-full bg-(--text) text-(--bg) transition hover:bg-(--text)/80 cursor-pointer"
             onClick={onCreate}
             type="button"
           >

@@ -137,7 +137,7 @@ function Fyp() {
                 Publish the first match and find the players you need.
               </p>
               <button
-                className="mt-5 rounded-xl bg-(--text) px-5 py-3 text-sm font-semibold text-(--bg)"
+                    className="mt-5 rounded-xl bg-(--text) px-5 py-3 text-sm font-semibold cursor-pointer text-(--bg) transition hover:bg-(--text)/80"
                 onClick={() => setIsCreateOpen(true)}
                 type="button"
               >

@@ -11,9 +11,95 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [signupDetails, setSignupDetails] = useState({
+    nome: '',
+    cognome: '',
+    data_nascita: '',
+    sesso: '',
+    paese_nascita: 'IT',
+    comune_nascita: '',
+    provincia_nascita: '',
+  })
+  const [codiceFiscaleCountries, setCodiceFiscaleCountries] = useState([])
+  const [countryLoadError, setCountryLoadError] = useState('')
+  const [codiceFiscaleResult, setCodiceFiscaleResult] = useState(null)
   const navigate = useNavigate()
   const { isConfigured, loading, recoveryMode, user } = useAuth()
   const destination = isSignup ? '/login' : '/signup'
+  const fiscalDetailsKey = JSON.stringify(signupDetails)
+  const hasFiscalDetails = Boolean(
+    signupDetails.nome.trim() &&
+    signupDetails.cognome.trim() &&
+    signupDetails.data_nascita &&
+    signupDetails.sesso &&
+    signupDetails.paese_nascita &&
+    (signupDetails.paese_nascita !== 'IT' || signupDetails.comune_nascita.trim()),
+  )
+  const currentFiscalResult = codiceFiscaleResult?.key === fiscalDetailsKey
+    ? codiceFiscaleResult
+    : null
+  const codiceFiscale = currentFiscalResult?.code ?? ''
+  const codiceFiscaleError = currentFiscalResult?.error ?? ''
+  const isCalculatingCodiceFiscale = hasFiscalDetails && !currentFiscalResult
+
+  useEffect(() => {
+    let active = true
+    import('../services/codiceFiscaleService').then(({ getCodiceFiscaleCountries }) => (
+      getCodiceFiscaleCountries()
+    )).then((countries) => {
+      if (active) setCodiceFiscaleCountries(countries)
+    }).catch((error) => {
+      console.error('Could not load birthplace countries:', error)
+      if (active) setCountryLoadError('We could not load birthplace countries. Refresh the page and try again.')
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hasFiscalDetails) return undefined
+
+    let active = true
+
+    import('../services/codiceFiscaleService').then(({ generateCodiceFiscale }) => (
+      generateCodiceFiscale({
+        nome: signupDetails.nome,
+        cognome: signupDetails.cognome,
+        dataNascita: signupDetails.data_nascita,
+        sesso: signupDetails.sesso,
+        paeseNascita: signupDetails.paese_nascita,
+        comuneNascita: signupDetails.comune_nascita,
+        provinciaNascita: signupDetails.provincia_nascita,
+      })
+    )).then((nextCode) => {
+      if (active) setCodiceFiscaleResult({ key: fiscalDetailsKey, code: nextCode, error: '' })
+    }).catch((error) => {
+      if (active) {
+        setCodiceFiscaleResult({
+          key: fiscalDetailsKey,
+          code: '',
+          error: error.message || 'Could not calculate the codice fiscale.',
+        })
+      }
+    })
+
+    return () => {
+      active = false
+    }
+  }, [fiscalDetailsKey, hasFiscalDetails, signupDetails])
+
+  function updateSignupDetail(event) {
+    const { name, value } = event.target
+    setSignupDetails((current) => ({
+      ...current,
+      [name]: value,
+      ...(name === 'paese_nascita' && value !== 'IT'
+        ? { comune_nascita: '', provincia_nascita: '' }
+        : {}),
+    }))
+  }
 
   useEffect(() => {
     if (!loading && user && !(isResetPassword && recoveryMode)) navigate('/fyp', { replace: true })
@@ -39,15 +125,32 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
         await updatePassword(password)
         navigate('/fyp', { replace: true })
       } else if (isSignup) {
+        const profile = {
+          nome: String(formData.get('nome')).trim(),
+          cognome: String(formData.get('cognome')).trim(),
+          data_nascita: String(formData.get('data_nascita')),
+          sesso: String(formData.get('sesso')),
+          paese_nascita: String(formData.get('paese_nascita')),
+          comune_nascita: String(formData.get('comune_nascita')).trim(),
+          provincia_nascita: String(formData.get('provincia_nascita')).trim().toUpperCase(),
+        }
+        const { generateCodiceFiscale } = await import('../services/codiceFiscaleService')
+        profile.codice_fiscale = await generateCodiceFiscale({
+          nome: profile.nome,
+          cognome: profile.cognome,
+          dataNascita: profile.data_nascita,
+          sesso: profile.sesso,
+          paeseNascita: profile.paese_nascita,
+          comuneNascita: profile.comune_nascita,
+          provinciaNascita: profile.provincia_nascita,
+        })
+
         const { session } = await signUp({
           email,
           password,
           profile: {
-            codice_fiscale: String(formData.get('codice_fiscale')).trim().toUpperCase(),
-            nome: String(formData.get('nome')).trim(),
-            cognome: String(formData.get('cognome')).trim(),
+            ...profile,
             username: String(formData.get('username')).trim(),
-            data_nascita: String(formData.get('data_nascita')) || null,
             instagram_username: String(formData.get('instagram_username')).trim() || null,
             numero_di_telefono: String(formData.get('numero_di_telefono')).trim() || null,
             livello_gioco: String(formData.get('livello_gioco')) || null,
@@ -144,13 +247,13 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
                     <label htmlFor="auth-name">First name</label>
                     <div className="auth-input-wrap">
                       <UserRound aria-hidden="true" />
-                      <input id="auth-name" name="nome" maxLength={80} required type="text" autoComplete="given-name" />
+                      <input id="auth-name" name="nome" maxLength={80} onChange={updateSignupDetail} required type="text" autoComplete="given-name" />
                     </div>
                   </div>
                   <div className="auth-field">
                     <label htmlFor="auth-surname">Last name</label>
                     <div className="auth-input-wrap">
-                      <input id="auth-surname" name="cognome" maxLength={80} required type="text" autoComplete="family-name" />
+                      <input id="auth-surname" name="cognome" maxLength={80} onChange={updateSignupDetail} required type="text" autoComplete="family-name" />
                     </div>
                   </div>
                   <div className="auth-field">
@@ -160,28 +263,100 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
                     </div>
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="auth-fiscal-code">Italian tax code</label>
+                    <label htmlFor="auth-fiscal-code">Italian tax code (calculated)</label>
                     <div className="auth-input-wrap">
                       <input
-                        autoCapitalize="characters"
+                        aria-describedby="auth-fiscal-code-help"
                         id="auth-fiscal-code"
                         maxLength={16}
                         minLength={16}
                         name="codice_fiscale"
-                        pattern="[A-Za-z0-9]{16}"
-                        autoComplete="off"
-                        required
+                        placeholder="Calculated from your details"
+                        readOnly
                         spellCheck="false"
                         type="text"
+                        value={codiceFiscale}
                       />
                     </div>
                   </div>
                   <div className="auth-field">
                     <label htmlFor="auth-birth-date">Date of birth</label>
                     <div className="auth-input-wrap">
-                      <input id="auth-birth-date" name="data_nascita" type="date" />
+                      <input id="auth-birth-date" name="data_nascita" onChange={updateSignupDetail} required type="date" />
                     </div>
                   </div>
+                  <div className="auth-field">
+                    <label htmlFor="auth-sex">Sex for tax code</label>
+                    <div className="auth-input-wrap">
+                      <select id="auth-sex" name="sesso" onChange={updateSignupDetail} required value={signupDetails.sesso}>
+                        <option value="">Select</option>
+                        <option value="F">Female</option>
+                        <option value="M">Male</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="auth-field">
+                    <label htmlFor="auth-birth-country">Country of birth</label>
+                    <div className="auth-input-wrap">
+                      <select id="auth-birth-country" name="paese_nascita" onChange={updateSignupDetail} required value={signupDetails.paese_nascita}>
+                        <option value="IT">Italy</option>
+                        {codiceFiscaleCountries.map((country) => (
+                          <option key={country.code} value={country.code}>{country.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  {signupDetails.paese_nascita === 'IT' ? (
+                    <>
+                      <div className="auth-field">
+                        <label htmlFor="auth-birthplace">Birthplace (Italian municipality)</label>
+                        <div className="auth-input-wrap">
+                          <input
+                            autoComplete="address-level2"
+                            id="auth-birthplace"
+                            maxLength={100}
+                            name="comune_nascita"
+                            onChange={updateSignupDetail}
+                            required
+                            type="text"
+                            value={signupDetails.comune_nascita}
+                          />
+                        </div>
+                      </div>
+                      <div className="auth-field">
+                        <label htmlFor="auth-birth-province">Province code (optional)</label>
+                        <div className="auth-input-wrap">
+                          <input
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            id="auth-birth-province"
+                            maxLength={2}
+                            name="provincia_nascita"
+                            onChange={updateSignupDetail}
+                            pattern="[A-Za-z]{2}"
+                            type="text"
+                            value={signupDetails.provincia_nascita}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-sm text-(--text)/60 sm:col-span-2">
+                      The foreign country code is used as the birthplace for the tax code.
+                    </p>
+                  )}
+                  {countryLoadError && (
+                    <p className="auth-feedback auth-feedback--error sm:col-span-2" role="alert">{countryLoadError}</p>
+                  )}
+                  <p className="text-xs leading-relaxed text-(--text)/60 sm:col-span-2" id="auth-fiscal-code-help">
+                    Your code is calculated in your browser from these details. Check it against your official documents; the tax authority may assign corrections.
+                  </p>
+                  {isCalculatingCodiceFiscale && (
+                    <p className="text-sm text-(--text)/60 sm:col-span-2" role="status">Calculating tax code…</p>
+                  )}
+                  {codiceFiscaleError && (
+                    <p className="auth-feedback auth-feedback--error sm:col-span-2" role="alert">{codiceFiscaleError}</p>
+                  )}
                   <div className="auth-field">
                     <label htmlFor="auth-level">Playing level</label>
                     <div className="auth-input-wrap">
@@ -273,7 +448,11 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
               </div>
             )}
 
-            <button className="auth-submit" disabled={!isConfigured || isSubmitting || (isResetPassword && !recoveryMode)} type="submit">
+            <button
+              className="auth-submit"
+              disabled={!isConfigured || isSubmitting || (isResetPassword && !recoveryMode) || (isSignup && (isCalculatingCodiceFiscale || !codiceFiscale))}
+              type="submit"
+            >
               {isSubmitting ? 'Please wait…' : isResetPassword ? 'Update password' : isSignup ? 'Create account' : 'Sign in'}
               <ArrowRight aria-hidden="true" />
             </button>

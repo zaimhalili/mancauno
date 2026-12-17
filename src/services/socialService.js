@@ -1,4 +1,16 @@
 import { supabase } from '../lib/supabaseClient'
+import { getUserFacingError } from '../lib/userFacingError'
+
+const knownSocialErrors = {
+  'Sign in to view profiles.': 'Sign in to view profiles.',
+  'Sign in to search for players.': 'Sign in to search for players.',
+  'Sign in to view followers.': 'Sign in to view followers.',
+  'Sign in to view following.': 'Sign in to view following.',
+  'Sign in to follow players.': 'Sign in to follow players.',
+  'Sign in to unfollow players.': 'Sign in to unfollow players.',
+  'Player not found.': 'This player could not be found.',
+  'You cannot follow yourself.': 'You cannot follow yourself.',
+}
 
 function getClient() {
   if (!supabase) {
@@ -12,8 +24,8 @@ export async function getSocialProfile(username = null) {
     p_username: username,
   })
 
-  if (error) throw error
-  return data[0] ?? null
+  if (error) throw getUserFacingError(error, 'We could not load this profile. Please try again.', 'Failed to load profile', knownSocialErrors)
+  return data?.[0] ?? null
 }
 
 export async function searchPlayers(query) {
@@ -21,7 +33,7 @@ export async function searchPlayers(query) {
     p_query: query,
   })
 
-  if (error) throw error
+  if (error) throw getUserFacingError(error, 'We could not search for players. Please try again.', 'Failed to search players', knownSocialErrors)
   return data
 }
 
@@ -32,7 +44,7 @@ export async function getFollowers(username = null) {
     p_offset: 0,
   })
 
-  if (error) throw error
+  if (error) throw getUserFacingError(error, 'We could not load followers. Please try again.', 'Failed to load followers', knownSocialErrors)
   return data
 }
 
@@ -43,7 +55,7 @@ export async function getFollowing(username = null) {
     p_offset: 0,
   })
 
-  if (error) throw error
+  if (error) throw getUserFacingError(error, 'We could not load following. Please try again.', 'Failed to load following', knownSocialErrors)
   return data
 }
 
@@ -52,7 +64,7 @@ export async function followPlayer(username) {
     p_username: username,
   })
 
-  if (error) throw error
+  if (error) throw getUserFacingError(error, 'We could not follow this player. Please try again.', 'Failed to follow player', knownSocialErrors)
 }
 
 export async function unfollowPlayer(username) {
@@ -60,5 +72,5 @@ export async function unfollowPlayer(username) {
     p_username: username,
   })
 
-  if (error) throw error
+  if (error) throw getUserFacingError(error, 'We could not unfollow this player. Please try again.', 'Failed to unfollow player', knownSocialErrors)
 }
