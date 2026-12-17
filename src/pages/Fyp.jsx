@@ -12,6 +12,7 @@ import {
   getMyMatchIds,
   getMyMatchReactions,
   getSports,
+  deleteMatch,
   joinMatch,
   setMatchReaction,
   unsubscribeFromMatch,
@@ -39,8 +40,10 @@ function Fyp() {
   const [myUsername, setMyUsername] = useState('')
   const [joinedMatchIds, setJoinedMatchIds] = useState(new Set())
   const [matchReactions, setMatchReactions] = useState(new Map())
+  const [matchComments, setMatchComments] = useState(new Map())
   const [joiningId, setJoiningId] = useState(null)
   const [reactingId, setReactingId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -54,13 +57,14 @@ function Fyp() {
 
   const loadData = useCallback(async () => {
     try {
-      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, nextReactions] = await fetchFeedData()
+      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails] = await fetchFeedData()
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
-      setMatchReactions(nextReactions)
+      setMatchReactions(matchDetails.reactions)
+      setMatchComments(matchDetails.comments)
       setErrorMessage('')
     } catch (error) {
       setErrorMessage(error.message || 'Could not load matches.')
@@ -71,14 +75,15 @@ function Fyp() {
 
   useEffect(() => {
     let active = true
-    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, nextReactions]) => {
+    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails]) => {
       if (!active) return
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
-      setMatchReactions(nextReactions)
+      setMatchReactions(matchDetails.reactions)
+      setMatchComments(matchDetails.comments)
       setErrorMessage('')
     }).catch((error) => {
       if (active) setErrorMessage(error.message || 'Could not load matches.')
@@ -109,6 +114,11 @@ function Fyp() {
           return next
         })
         setMatchReactions((previous) => {
+          const next = new Map(previous)
+          next.delete(String(matchId))
+          return next
+        })
+        setMatchComments((previous) => {
           const next = new Map(previous)
           next.delete(String(matchId))
           return next
@@ -148,6 +158,23 @@ function Fyp() {
     }
   }
 
+  async function handleDelete(matchId) {
+    if (!window.confirm('Delete this match? It will be removed from the feed and its registrations will be cancelled.')) {
+      return
+    }
+
+    setDeletingId(matchId)
+    try {
+      await deleteMatch(matchId)
+      setToast({ message: 'Match deleted.', tone: 'success' })
+      await loadData()
+    } catch (error) {
+      setToast({ message: error.message || 'We could not delete this match.', tone: 'error' })
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   async function handleSignOut() {
     setErrorMessage('')
     try {
@@ -174,7 +201,7 @@ function Fyp() {
           )}
           {toast && (
             <div
-              className={`toast-enter fixed left-1/2 top-4 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl px-5 py-3 text-center text-sm font-semibold text-white ${
+              className={`toast-enter fixed left-1/2 top-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl px-5 py-3 text-center text-sm font-semibold text-white ${
                 toast.tone === 'success' ? 'bg-green-600' : 'bg-red-600'
               }`}
               role={toast.tone === 'success' ? 'status' : 'alert'}
@@ -190,10 +217,13 @@ function Fyp() {
                 <FeedPost
                   hasJoined={joinedMatchIds.has(String(match.id))}
                   isJoining={joiningId === match.id}
+                  isDeleting={deletingId === match.id}
                   isOwnPost={match.authorUsername === myUsername}
                   isReacting={reactingId === match.id}
                   key={match.id}
                   myReaction={matchReactions.get(String(match.id))}
+                  myComment={matchComments.get(String(match.id))}
+                  onDelete={handleDelete}
                   onJoin={handleJoin}
                   onSetReaction={handleSetReaction}
                   post={match}

@@ -1,38 +1,54 @@
 import { supabase } from '../lib/supabaseClient'
 import { getUserFacingError } from '../lib/userFacingError'
 
-const avatarTypes = {
+const imageTypes = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
 }
-const maxAvatarSize = 5 * 1024 * 1024
+const maxImageSize = 5 * 1024 * 1024
 
-export async function uploadProfileAvatar(userId, file) {
-  if (!supabase) throw new Error('Supabase is not configured.')
-  if (!avatarTypes[file.type] || file.size > maxAvatarSize) {
-    throw new Error('Choose a JPG, PNG, or WebP photo smaller than 5 MB.')
+function getImageExtension(file) {
+  if (!file || !imageTypes[file.type] || file.size > maxImageSize) {
+    throw new Error('Choose a JPG, PNG, or WebP image smaller than 5 MB.')
   }
+  return imageTypes[file.type]
+}
 
-  const path = `${userId}/profile.${avatarTypes[file.type]}`
+async function uploadPublicImage(bucket, path, file, upsert, context, fallback) {
+  if (!supabase) throw new Error('Supabase is not configured.')
   const { error: uploadError } = await supabase.storage
-    .from('avatars')
+    .from(bucket)
     .upload(path, file, {
       cacheControl: '3600',
       contentType: file.type,
-      upsert: true,
+      upsert,
     })
 
   if (uploadError) {
     throw getUserFacingError(
       uploadError,
-      'We could not upload your photo. Please try again.',
-      'Failed to upload profile photo',
+      fallback,
+      context,
     )
   }
 
-  const { data } = supabase.storage.from('avatars').getPublicUrl(path)
-  const avatarUrl = `${data.publicUrl}?updated=${Date.now()}`
+  const { data } = supabase.storage.from(bucket).getPublicUrl(path)
+  return data.publicUrl
+}
+
+export async function uploadProfileAvatar(userId, file) {
+  const extension = getImageExtension(file)
+  const path = `${userId}/profile.${extension}`
+  const imageUrl = await uploadPublicImage(
+    'avatars',
+    path,
+    file,
+    true,
+    'Failed to upload profile photo',
+    'We could not upload your photo. Please try again.',
+  )
+  const avatarUrl = `${imageUrl}?updated=${Date.now()}`
   const { error: profileError } = await supabase.rpc('aggiorna_avatar_profilo', {
     p_avatar_url: avatarUrl,
   })
@@ -46,4 +62,18 @@ export async function uploadProfileAvatar(userId, file) {
   }
 
   return avatarUrl
+}
+
+export async function uploadVenueImage(userId, file) {
+  if (!userId) throw new Error('Sign in to add a venue.')
+  const extension = getImageExtension(file)
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`
+  return uploadPublicImage(
+    'venues',
+    path,
+    file,
+    false,
+    'Failed to upload venue photo',
+    'We could not upload this venue photo. Please try again.',
+  )
 }

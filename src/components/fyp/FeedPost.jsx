@@ -6,6 +6,7 @@ import {
   Euro,
   MapPin,
   Share2,
+  Trash2,
   UsersRound,
   XCircle,
 } from 'lucide-react'
@@ -32,15 +33,21 @@ function FeedPost({
   post,
   hasJoined,
   isJoining,
+  isDeleting,
   isOwnPost,
   myReaction,
+  myComment,
   isReacting,
   onJoin,
+  onDelete,
   onSetReaction,
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [comment, setComment] = useState('')
   const [shareMessage, setShareMessage] = useState('')
+  const fallbackImage = fallbackImages[post.sport] || fallbackImages.default
+  const [imageFailed, setImageFailed] = useState(false)
+  const imageSource = imageFailed ? fallbackImage : post.image || fallbackImage
 
   async function sharePost() {
     const url = `${window.location.origin}/fyp#${post.id}`
@@ -72,22 +79,38 @@ function FeedPost({
           className="absolute inset-0 size-full object-cover"
           decoding="async"
           loading="lazy"
-          src={post.image || fallbackImages[post.sport] || fallbackImages.default}
+          onError={() => setImageFailed(true)}
+          src={imageSource}
         />
         <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/35 via-transparent to-black/35" />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-3">
           <span className="rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md">
             {post.sport}
           </span>
-          <div className="flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 py-2 text-white backdrop-blur-md">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold">
-              {post.author.slice(0, 1).toUpperCase()}
+          {post.authorUsername ? (
+            <Link
+              className="flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 py-2 text-white backdrop-blur-md hover:bg-black/65"
+              to={`/profile/${encodeURIComponent(post.authorUsername)}`}
+            >
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold">
+                {post.author.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="max-w-36 truncate text-xs font-medium">{post.author}</p>
+                <p className="text-[11px] text-white/75">Posted {formatDate(post.createdAt)}</p>
+              </div>
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 py-2 text-white backdrop-blur-md">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold">
+                {post.author.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="max-w-36 truncate text-xs font-medium">{post.author}</p>
+                <p className="text-[11px] text-white/75">Posted {formatDate(post.createdAt)}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="max-w-36 truncate text-xs font-medium">{post.author}</p>
-              <p className="text-[11px] text-white/75">Posted {formatDate(post.createdAt)}</p>
-            </div>
-          </div>
+          )}
         </div>
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-white">
           <span className="rounded-full bg-black/45 px-3 py-2 text-xs backdrop-blur-sm">
@@ -114,13 +137,24 @@ function FeedPost({
             {post.status === 'open' ? 'Open' : post.status === 'full' ? 'Full' : 'Cancelled'}
           </span>
         </div>
-        <p className="line-clamp-2 text-sm leading-5 text-(--text)/75">{post.description}</p>
+        {post.description && (
+          <p className="line-clamp-2 text-sm leading-5 text-(--text)/75">{post.description}</p>
+        )}
         <p className="mt-2 text-xs text-(--text)/55">
           {post.sport} · {post.area || post.venue} · {post.playersNeeded} {post.playersNeeded === 1 ? 'place' : 'places'} left
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        {(myReaction || myComment) && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-(--glass-border) px-3 py-2.5">
+            {myReaction && <span aria-label={`Your reaction: ${myReaction}`} className="text-lg">{myReaction}</span>}
+            <p className="text-sm text-(--text)/75">
+              <span className="font-medium">Your note</span>
+              {myComment && <>: {myComment}</>}
+            </p>
+          </div>
+        )}
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
-            className={`rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`w-full rounded-xl px-3 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
               hasJoined
                 ? 'border border-(--glass-border) text-(--text) hover:bg-(--text)/5'
                 : 'bg-(--text) text-(--bg) hover:bg-(--text)/80'
@@ -133,7 +167,7 @@ function FeedPost({
           </button>
           <button
             aria-expanded={isExpanded}
-            className="rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
+            className="w-full rounded-xl border border-(--glass-border) px-2 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
             onClick={() => setIsExpanded((expanded) => !expanded)}
             type="button"
           >
@@ -182,7 +216,7 @@ function FeedPost({
             )}
             {hasJoined && (
               <div className="col-span-2">
-                <p className="mb-2 text-xs font-medium text-(--text)/65">Your match reaction</p>
+                <p className="mb-2 text-xs font-medium text-(--text)/65">Your reaction</p>
                 <div className="flex flex-wrap gap-2">
                   {reactions.map((reaction) => (
                     <button
@@ -222,6 +256,17 @@ function FeedPost({
               >
                 Message organizer
               </Link>
+            )}
+            {isOwnPost && (
+              <button
+                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-(--error-border) px-4 py-2.5 text-sm font-medium text-(--error-text) transition hover:bg-(--error-bg) disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={isDeleting}
+                onClick={() => onDelete(post.id)}
+                type="button"
+              >
+                <Trash2 aria-hidden="true" size={16} />
+                {isDeleting ? 'Deleting…' : 'Delete match'}
+              </button>
             )}
           </div>
         )}

@@ -365,12 +365,12 @@ button{
 @keyframes toast-enter {
   from {
     opacity: 0;
-    transform: translate(-50%, -12px);
+    transform: translate(-50%, calc(-50% - 12px));
   }
 
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, -50%);
   }
 }
 

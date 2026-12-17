@@ -4,7 +4,7 @@ Mancauno helps players find open sports matches, publish a match with its team c
 
 ## Supabase setup
 
-1. In the Supabase project, open **SQL Editor** and run the migrations in order: [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql), [`supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql`](./supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql), [`supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql`](./supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql), [`supabase/migrations/20261217180000_match_chat_features.sql`](./supabase/migrations/20261217180000_match_chat_features.sql), and [`supabase/migrations/20261217190000_profiles_chats_reactions.sql`](./supabase/migrations/20261217190000_profiles_chats_reactions.sql). Existing installations should run only migrations they have not already applied, in order.
+1. In the Supabase project, open **SQL Editor** and run the migrations in order: [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql), [`supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql`](./supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql), [`supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql`](./supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql), [`supabase/migrations/20261217180000_match_chat_features.sql`](./supabase/migrations/20261217180000_match_chat_features.sql), [`supabase/migrations/20261217190000_profiles_chats_reactions.sql`](./supabase/migrations/20261217190000_profiles_chats_reactions.sql), and [`supabase/migrations/20261217200000_match_post_management.sql`](./supabase/migrations/20261217200000_match_post_management.sql). Existing installations should run only migrations they have not already applied, in order.
 2. Copy `.env.example` to `.env.local`.
 3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` from **Project Settings → API**. Never put a `service_role` key in the browser app.
 4. In **Authentication → URL Configuration**, set the local app URL and allow the `/reset-password` redirect URL.
@@ -18,7 +18,7 @@ Signup calculates the codice fiscale in the browser using name, surname, birth d
 
 Each match has one associated `GRUPPO`; the group capacity is the maximum player count. A match registration references that match and its group. Match creation, joining, leaving, and reactions use database functions so concurrent signups cannot exceed capacity and a rejoin reuses the existing registration. The optional signup note is stored in `ISCRIZIONE.commento`; its reaction is stored in `ISCRIZIONE.reazione`.
 
-Venue photos are represented by the `campo.immagine` text column, which stores an image URL, not binary image data. The venue form accepts a publicly accessible image URL; uploaded files should live in an image host or Supabase Storage, with that URL saved in `campo.immagine`. The bundled `src/assets` images are local feed fallbacks and are not database records.
+Venue photos are represented by the `campo.immagine` text column, which stores an image URL, not binary image data. Uploaded venue photos are stored in the public Supabase Storage `venues` bucket under the uploader's Auth user-ID folder; the resulting URL is saved in `campo.immagine`. The venue form also accepts an optional public image URL. The bundled `src/assets` images are local feed fallbacks and are not database records.
 
 Profile photos are stored in the public Supabase Storage `avatars` bucket; only the authenticated owner can upload or replace files under their own user-ID folder. The `utente.avatar_url` value and profile/social/chat RPCs expose the resulting public URL without exposing fiscal codes.
 
@@ -28,6 +28,7 @@ Profile photos are stored in the public Supabase Storage `avatars` bucket; only 
 - Authenticated match feed and registration.
 - Match unsubscription and rejoining, with team capacity updated transactionally.
 - Match and group creation, plus adding a field and its zone.
+- Optional match descriptions, owner-only match cancellation/deletion, and venue photo uploads.
 - Search player profiles, follow and unfollow players, and view follower/following lists and counts.
 - Search by username, first or last name, or full name.
 - Direct messages with match organizers, with an inbox, profile links, and chat history visible only to chat participants.

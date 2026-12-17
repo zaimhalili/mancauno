@@ -30,6 +30,14 @@ function getEnglishError(error, fallback, context) {
     'Choose one of the available reactions.': 'Choose one of the available reactions.',
     'Sign in to view your match registrations.': 'Sign in to view your match registrations.',
     'Sign in to react to a match.': 'Sign in to react to a match.',
+    'You can only delete matches you created.': 'You can only delete matches you created.',
+    'Enter a match title.': 'Enter a match title.',
+    'The team must have at least one available place.': 'The team must have at least one available place.',
+    'The match date must be today or later.': 'The match date must be today or later.',
+    'Choose a match time.': 'Choose a match time.',
+    'Choose an available venue.': 'Choose an available venue.',
+    'Choose a valid sport.': 'Choose a valid sport.',
+    'Sign in to delete your match.': 'Sign in to delete your match.',
   }
   return getUserFacingError(error, fallback, context, knownErrors)
 }
@@ -125,7 +133,7 @@ export async function createField(values) {
 export async function createMatch(values) {
   const { data, error } = await getClient().rpc('crea_post_partita', {
     p_titolo: values.title,
-    p_descrizione: values.description,
+    p_descrizione: values.description || null,
     p_data_partita: values.date,
     p_ora_partita: values.time,
     p_eta_richiesta: values.ageRange,
@@ -145,11 +153,14 @@ export async function getMyMatchIds() {
 }
 
 export async function getMyMatchReactions() {
-  const { data, error } = await getClient().rpc('mie_reazioni_iscrizioni')
+  const { data, error } = await getClient().rpc('mie_dettagli_iscrizioni')
   if (error) {
     throw getEnglishError(error, 'We could not load your match reactions. Please try again.', 'Failed to load match reactions')
   }
-  return new Map(data.map(({ id_post_partita: id, reazione: reaction }) => [String(id), reaction]))
+  return {
+    reactions: new Map(data.map(({ id_post_partita: id, reazione: reaction }) => [String(id), reaction])),
+    comments: new Map(data.map(({ id_post_partita: id, commento: comment }) => [String(id), comment])),
+  }
 }
 
 export async function setMatchReaction(matchId, reaction) {
@@ -179,5 +190,15 @@ export async function unsubscribeFromMatch(matchId) {
 
   if (error) {
     throw getEnglishError(error, 'We could not leave this match. Please try again.', 'Failed to leave match')
+  }
+}
+
+export async function deleteMatch(matchId) {
+  const { error } = await getClient().rpc('elimina_post_partita', {
+    p_id_post_partita: Number(matchId),
+  })
+
+  if (error) {
+    throw getEnglishError(error, 'We could not delete this match. Please try again.', 'Failed to delete match')
   }
 }
