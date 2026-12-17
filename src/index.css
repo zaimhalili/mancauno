@@ -1,11 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --text: #000;
+  --text: #111;
   --bg: #fff;
   --accent: #e36414;
-  --glass-border: rgba(255, 255, 255, 0.26);
-  --glass-surface: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(17, 17, 17, 0.14);
+  --glass-surface: rgba(17, 17, 17, 0.04);
+  --surface: #f7f7f7;
+  --surface-border: #dedede;
+  --muted: #707070;
+  --input-muted: #bdbdbd;
+  --input-placeholder: #777;
+  --focus: #1c1c1c;
+  --button-hover: #333;
+  --error-border: #f3b4b4;
+  --error-bg: #fff1f1;
+  --error-text: #8d1717;
+  --success-border: #a6d8b2;
+  --success-bg: #f0fff3;
+  --success-text: #17652a;
   font-family: "Fira Sans", sans-serif;
   color-scheme: light;
   color: var(--text);
@@ -16,17 +29,26 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* :root (user-prefers-color-scheme: dark) {
-  --text: #fff;
-  --bg: #000;
-  --accent: #e36414;
-  --glass-border: rgba(255, 255, 255, 0.26);
-  --glass-surface: rgba(255, 255, 255, 0.045);
-} */
-
-[class*="border-(--glass-border)"] {
-  border-top-color: rgba(255, 255, 255, 0.58);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #f4f4f5;
+  --bg: #111113;
+  --accent: #ff914d;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-surface: rgba(255, 255, 255, 0.05);
+  --surface: #202023;
+  --surface-border: #3f3f46;
+  --muted: #a1a1aa;
+  --input-muted: #a1a1aa;
+  --input-placeholder: #a1a1aa;
+  --focus: #f4f4f5;
+  --button-hover: #d4d4d8;
+  --error-border: #7f1d1d;
+  --error-bg: #451a1a;
+  --error-text: #fecaca;
+  --success-border: #166534;
+  --success-bg: #12351f;
+  --success-text: #bbf7d0;
 }
 
 *::selection {
@@ -37,6 +59,13 @@
 body {
   margin: 0;
   padding: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+Link,
+button{
+  cursor: pointer;
 }
 
 .auth-page {
@@ -46,8 +75,8 @@ body {
   align-items: center;
   justify-content: center;
   overflow: auto;
-  background: #fff;
-  color: #000;
+  background: var(--bg);
+  color: var(--text);
   animation: auth-page-enter 280ms ease-out both;
   opacity: 0;
 }
@@ -133,7 +162,7 @@ body {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #707070;
+  color: var(--muted);
   font-weight: 400;
   text-decoration: none;
   cursor: pointer;
@@ -149,15 +178,16 @@ body {
   align-items: center;
   gap: 13px;
   padding: 0 16px;
-  border: 1px solid #e1e1e1;
+  border: 1px solid var(--surface-border);
   border-radius: 20px;
-  background: #f5f5f5;
-  color: #bdbdbd;
+  background: var(--surface);
+  color: var(--input-muted);
 }
 
 .auth-input-wrap:focus-within {
-  border-color: #1c1c1c;
-  box-shadow: 0 0 0 1px #1c1c1c;
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .auth-input-wrap > svg,
@@ -174,7 +204,7 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #1c1c1c;
+  color: var(--text);
   font: inherit;
   font-size: 18px;
 }
@@ -185,7 +215,7 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #1c1c1c;
+  color: var(--text);
   font: inherit;
   font-size: 16px;
 }
@@ -205,15 +235,15 @@ body {
 }
 
 .auth-feedback--error {
-  border: 1px solid #f3b4b4;
-  background: #fff1f1;
-  color: #8d1717;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 .auth-feedback--success {
-  border: 1px solid #a6d8b2;
-  background: #f0fff3;
-  color: #17652a;
+  border: 1px solid var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .auth-feedback code {
@@ -223,7 +253,7 @@ body {
 }
 
 .auth-input-wrap input::placeholder {
-  color: #777;
+  color: var(--input-placeholder);
   opacity: 1;
 }
 
@@ -235,7 +265,7 @@ body {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #bdbdbd;
+  color: var(--input-muted);
   cursor: pointer;
 }
 
@@ -243,7 +273,7 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #707070;
+  color: var(--muted);
   font-size: 14px;
   line-height: 22px;
 }
@@ -253,12 +283,12 @@ body {
   height: 24px;
   flex: 0 0 auto;
   margin: 0;
-  accent-color: #000;
+  accent-color: var(--text);
   cursor: pointer;
 }
 
 .auth-terms a {
-  color: #000;
+  color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -272,8 +302,8 @@ body {
   gap: 10px;
   margin-top: 12px;
   border-radius: 20px;
-  background: #1c1c1c;
-  color: #fff;
+  background: var(--text);
+  color: var(--bg);
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
@@ -283,7 +313,7 @@ body {
 }
 
 .auth-submit:hover {
-  background: #333;
+  background: var(--button-hover);
 }
 
 .auth-submit:disabled {
@@ -303,19 +333,19 @@ body {
 .auth-switch {
   margin-top: 39px;
   padding-top: 29px;
-  border-top: 1px solid #e1e1e1;
+  border-top: 1px solid var(--surface-border);
   text-align: center;
 }
 
 .auth-switch p {
   margin: 0;
-  color: #707070;
+  color: var(--muted);
   font-size: 18px;
   line-height: 1.4;
 }
 
 .auth-switch a {
-  color: #000;
+  color: var(--text);
   font-weight: 700;
   text-decoration: none;
 }
@@ -326,6 +356,22 @@ body {
 
 .auth-page--leaving {
   animation: auth-page-exit 180ms ease-in both;
+}
+
+.toast-enter {
+  animation: toast-enter 180ms ease-out both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @keyframes auth-page-enter {
@@ -342,7 +388,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .auth-page,
-  .auth-page--leaving {
+  .auth-page--leaving,
+  .toast-enter {
     animation-duration: 1ms;
   }
 }
@@ -403,19 +450,20 @@ h2 {
 .match-form-input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #dedede;
+  border: 1px solid var(--surface-border);
   border-radius: 12px;
-  background: #f7f7f7;
+  background: var(--surface);
   padding: 11px 12px;
-  color: #1c1c1c;
+  color: var(--text);
   font: inherit;
   font-size: 14px;
   outline: none;
 }
 
 .match-form-input:focus {
-  border-color: #1c1c1c;
-  box-shadow: 0 0 0 1px #1c1c1c;
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .pwa-controls {
@@ -435,12 +483,11 @@ h2 {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--glass-border);
   border-radius: 0.9rem;
-  background: #fff;
+  background: var(--bg);
   padding: 0.75rem 1rem;
-  color: #1c1c1c;
-  box-shadow: 0 8px 30px rgb(0 0 0 / 16%);
+  color: var(--text);
   font-size: 0.875rem;
 }
 

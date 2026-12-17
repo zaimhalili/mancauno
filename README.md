@@ -4,7 +4,7 @@ Mancauno helps players find open sports matches, publish a match with its team c
 
 ## Supabase setup
 
-1. In the Supabase project, open **SQL Editor** and run the migrations in order: [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql), [`supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql`](./supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql), and [`supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql`](./supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql). Existing installations should run only migrations they have not already applied.
+1. In the Supabase project, open **SQL Editor** and run the migrations in order: [`supabase/migrations/20261215000000_initial_schema.sql`](./supabase/migrations/20261215000000_initial_schema.sql), [`supabase/migrations/20261215130500_social_profiles.sql`](./supabase/migrations/20261215130500_social_profiles.sql), [`supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql`](./supabase/migrations/20261217150000_profile_birth_details_and_feed_security.sql), [`supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql`](./supabase/migrations/20261217170000_fix_partite_feed_invoker_access.sql), and [`supabase/migrations/20261217180000_match_chat_features.sql`](./supabase/migrations/20261217180000_match_chat_features.sql). Existing installations should run only migrations they have not already applied.
 2. Copy `.env.example` to `.env.local`.
 3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` from **Project Settings → API**. Never put a `service_role` key in the browser app.
 4. In **Authentication → URL Configuration**, set the local app URL and allow the `/reset-password` redirect URL.
@@ -24,10 +24,13 @@ Venue photos are represented by the `campo.immagine` text column, which stores a
 
 - Email/password sign-up, sign-in, and password reset email.
 - Authenticated match feed and registration.
+- Match unsubscription and rejoining, with team capacity updated transactionally.
 - Match and group creation, plus adding a field and its zone.
 - Search player profiles, follow and unfollow players, and view follower/following lists and counts.
+- Direct messages with a match organizer, with chat history visible only to chat participants.
+- Light/dark appearance setting, saved in the browser.
 - Installable PWA with an offline app shell and a prompt for app updates. Supabase data is not cached and requires a connection.
-- The database also includes the ER tables and RLS foundations for field reviews, chats, and messages; their interactive screens are not implemented yet.
+- Field reviews remain part of the ER schema but do not yet have an interactive screen.
 
 For local PWA testing, run `npm run build` followed by `npm run preview`; installability and service workers require HTTPS or localhost.
 

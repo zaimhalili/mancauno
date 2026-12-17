@@ -21,6 +21,11 @@ function getEnglishError(error, fallback, context) {
     'Questa partita non accetta più iscrizioni.': 'This match is no longer accepting registrations.',
     'Sei già iscritto a questa partita.': 'You have already joined this match.',
     'La squadra è al completo.': 'This team is full.',
+    'This match could not be found.': 'This match could not be found.',
+    'This match is no longer accepting registrations.': 'This match is no longer accepting registrations.',
+    'You are already signed up for this match.': 'You are already signed up for this match.',
+    'This match is full.': 'This match is full.',
+    'You are not signed up for this match.': 'You are not signed up for this match.',
   }
   return getUserFacingError(error, fallback, context, knownErrors)
 }
@@ -47,6 +52,7 @@ export async function getMatches() {
   return data.map((match) => ({
     id: match.id_post_partita,
     author: match.autore_username ?? `${match.autore_nome} ${match.autore_cognome}`.trim(),
+    authorUsername: match.autore_username,
     createdAt: match.data_creato,
     image: match.immagine || null,
     imageAlt: `${match.nome_campo} venue`,
@@ -141,4 +147,14 @@ export async function joinMatch(matchId, comment) {
   })
 
   if (error) throw getEnglishError(error, 'We could not join this match. Please try again.', 'Failed to join match')
+}
+
+export async function unsubscribeFromMatch(matchId) {
+  const { error } = await getClient().rpc('annulla_iscrizione_partita', {
+    p_id_post_partita: Number(matchId),
+  })
+
+  if (error) {
+    throw getEnglishError(error, 'We could not leave this match. Please try again.', 'Failed to leave match')
+  }
 }

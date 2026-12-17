@@ -9,6 +9,7 @@ import {
   UsersRound,
   XCircle,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import basketballCourt from '../../assets/feed/basketballCourt.jpg'
 import footballPitch from '../../assets/feed/football1.jpg'
 import volleyballCourt from '../../assets/feed/volleyball1.jpg'
@@ -26,7 +27,7 @@ function formatDate(date) {
   }).format(new Date(`${date.slice(0, 10)}T12:00:00`))
 }
 
-function FeedPost({ post, hasJoined, isJoining, onJoin }) {
+function FeedPost({ post, hasJoined, isJoining, isOwnPost, onJoin }) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [comment, setComment] = useState('')
   const [shareMessage, setShareMessage] = useState('')
@@ -103,75 +104,82 @@ function FeedPost({ post, hasJoined, isJoining, onJoin }) {
             {post.status === 'open' ? 'Open' : post.status === 'full' ? 'Full' : 'Cancelled'}
           </span>
         </div>
-        <p className={`text-sm leading-5 text-(--text)/80 ${isExpanded ? '' : 'line-clamp-2'}`}>
-          {post.description}
+        <p className="line-clamp-2 text-sm leading-5 text-(--text)/75">{post.description}</p>
+        <p className="mt-2 text-xs text-(--text)/55">
+          {post.sport} · {post.area || post.venue} · {post.playersNeeded} places left
         </p>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            <UsersRound aria-hidden="true" size={17} />
-            {post.playersNeeded > 0
-              ? `${post.playersNeeded} ${post.playersNeeded === 1 ? 'place' : 'places'} left`
-              : 'Team is full'}
-          </span>
+        <div className="mt-4 grid gap-2">
           <button
-            className="shrink-0 rounded-lg bg-(--text) px-4 py-2 text-sm font-semibold text-(--bg) transition hover:bg-(--text)/80 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={hasJoined || isJoining || post.status !== 'open'}
+            className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+              hasJoined
+                ? 'border border-(--glass-border) text-(--text) hover:bg-(--text)/5'
+                : 'bg-(--text) text-(--bg) hover:bg-(--text)/80'
+            }`}
+            disabled={isJoining || (post.status !== 'open' && !hasJoined)}
             onClick={() => onJoin(post.id, comment)}
             type="button"
           >
-            {hasJoined ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
+            {isJoining ? 'Please wait…' : hasJoined ? 'Unsubscribe' : 'Join'}
+          </button>
+          <button
+            aria-expanded={isExpanded}
+            className="w-full rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            type="button"
+          >
+            {isExpanded ? 'Show less' : 'Show more details'}
           </button>
         </div>
-        {!hasJoined && post.status === 'open' && (
-          <label className="mt-3 block text-xs text-(--text)/65">
-            Note for the team (optional)
-            <input
-              className="mt-1 w-full rounded-lg border border-(--glass-border) bg-(--text)/5 px-3 py-2 text-sm text-(--text) outline-none focus:border-(--text)/40"
-              maxLength={500}
-              onChange={(event) => setComment(event.target.value)}
-              placeholder="Add a note to your registration"
-              value={comment}
-            />
-          </label>
-        )}
         {isExpanded && (
-          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-(--glass-border) pt-3 text-xs text-(--text)/70">
-            <span className="flex items-center gap-1.5">
+          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-(--glass-border) pt-3 text-sm text-(--text)/70">
+            <span className="flex items-center gap-2">
               <CalendarDays aria-hidden="true" size={15} />
               {formatDate(post.matchDate)}
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <Clock3 aria-hidden="true" size={15} />
               {post.matchTime}
             </span>
-            <span className="col-span-2 flex items-center gap-1.5">
+            <span className="col-span-2 flex items-center gap-2">
               <MapPin aria-hidden="true" size={15} />
               {post.venue}, {post.area}
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <UsersRound aria-hidden="true" size={15} />
               Up to {post.maxPlayers} players · Age: {post.ageRange}
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <Euro aria-hidden="true" size={15} />
               €{post.hourlyRate}/hr
             </span>
-            <span className="col-span-2 flex items-center gap-1.5">
+            <span className="col-span-2 flex items-center gap-2">
               {post.fieldStatus === 'open'
                 ? <CheckCircle2 aria-hidden="true" size={15} />
                 : <XCircle aria-hidden="true" size={15} />}
               Venue {post.fieldStatus === 'open' ? 'open' : 'closed'}
             </span>
+            {!hasJoined && post.status === 'open' && (
+              <label className="col-span-2 block text-xs text-(--text)/65">
+                Note for the team (optional)
+                <input
+                  className="mt-1 w-full rounded-lg border border-(--glass-border) bg-(--text)/5 px-3 py-2 text-sm text-(--text) outline-none focus:border-(--text)/40"
+                  maxLength={500}
+                  onChange={(event) => setComment(event.target.value)}
+                  placeholder="Add a note to your registration"
+                  value={comment}
+                />
+              </label>
+            )}
+            {post.authorUsername && !isOwnPost && (
+              <Link
+                className="col-span-2 inline-flex items-center justify-center rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium transition hover:bg-(--text)/5"
+                to={`/chat/${encodeURIComponent(post.authorUsername)}`}
+              >
+                Message organizer
+              </Link>
+            )}
           </div>
         )}
-        <button
-          aria-expanded={isExpanded}
-          className="mt-2 text-sm font-medium text-(--text)/60 hover:text-(--text)"
-          onClick={() => setIsExpanded((expanded) => !expanded)}
-          type="button"
-        >
-          {isExpanded ? 'Show less' : 'Show more'}
-        </button>
       </div>
     </article>
   )

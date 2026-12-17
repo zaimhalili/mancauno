@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './components/AuthPage'
+import Chat from './pages/Chat'
 import Connections from './pages/Connections'
 import Fyp from './pages/Fyp'
 import Login from './pages/Login'
@@ -8,6 +9,7 @@ import NotFound from './pages/NotFound'
 import People from './pages/People'
 import Profile from './pages/Profile'
 import Signup from './pages/Signup'
+import Settings from './pages/Settings'
 import { useAuth } from './context/useAuth'
 
 const PwaControls = lazy(() => import('./components/PwaControls'))
@@ -34,6 +36,8 @@ function App() {
         <Route path="/profile/:username" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/profile/:username/followers" element={<ProtectedRoute><Connections type="followers" /></ProtectedRoute>} />
         <Route path="/profile/:username/following" element={<ProtectedRoute><Connections type="following" /></ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+        <Route path="/chat/:username" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Suspense fallback={null}>

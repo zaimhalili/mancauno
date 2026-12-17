@@ -77,7 +77,7 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
       <section
         aria-labelledby="create-match-title"
         aria-modal="true"
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-(--bg) p-5 text-(--text) shadow-2xl sm:rounded-3xl sm:p-7"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-(--bg) p-5 text-(--text) sm:rounded-3xl sm:p-7"
         role="dialog"
       >
         <div className="mb-5 flex items-start justify-between gap-4">

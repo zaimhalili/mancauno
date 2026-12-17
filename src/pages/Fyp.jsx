@@ -12,11 +12,13 @@ import {
   getMyMatchIds,
   getSports,
   joinMatch,
+  unsubscribeFromMatch,
 } from '../services/matchService'
+import { getSocialProfile } from '../services/socialService'
 import { signOut } from '../services/authService'
 
 function fetchFeedData() {
-  return Promise.all([getMatches(), getMyMatchIds(), getFields(), getSports()])
+  return Promise.all([getMatches(), getMyMatchIds(), getFields(), getSports(), getSocialProfile()])
 }
 
 function Fyp() {
@@ -25,20 +27,28 @@ function Fyp() {
   const [matches, setMatches] = useState([])
   const [fields, setFields] = useState([])
   const [sports, setSports] = useState([])
+  const [myUsername, setMyUsername] = useState('')
   const [joinedMatchIds, setJoinedMatchIds] = useState(new Set())
   const [joiningId, setJoiningId] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [notice, setNotice] = useState('')
+  const [toast, setToast] = useState(null)
+
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = window.setTimeout(() => setToast(null), 2500)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   const loadData = useCallback(async () => {
     try {
-      const [nextMatches, nextJoinedIds, nextFields, nextSports] = await fetchFeedData()
+      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile] = await fetchFeedData()
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
+      setMyUsername(myProfile?.username ?? '')
       setErrorMessage('')
     } catch (error) {
       setErrorMessage(error.message || 'Could not load matches.')
@@ -49,12 +59,13 @@ function Fyp() {
 
   useEffect(() => {
     let active = true
-    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports]) => {
+    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile]) => {
       if (!active) return
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
+      setMyUsername(myProfile?.username ?? '')
       setErrorMessage('')
     }).catch((error) => {
       if (active) setErrorMessage(error.message || 'Could not load matches.')
@@ -76,14 +87,23 @@ function Fyp() {
   async function handleJoin(matchId, comment) {
     setJoiningId(matchId)
     setErrorMessage('')
-    setNotice('')
     try {
-      await joinMatch(matchId, comment)
-      setJoinedMatchIds((previous) => new Set(previous).add(String(matchId)))
-      setNotice('You joined the match.')
+      if (joinedMatchIds.has(String(matchId))) {
+        await unsubscribeFromMatch(matchId)
+        setJoinedMatchIds((previous) => {
+          const next = new Set(previous)
+          next.delete(String(matchId))
+          return next
+        })
+        setToast({ message: 'You left the match.', tone: 'error' })
+      } else {
+        await joinMatch(matchId, comment)
+        setJoinedMatchIds((previous) => new Set(previous).add(String(matchId)))
+        setToast({ message: 'You joined the match.', tone: 'success' })
+      }
       await loadData()
     } catch (error) {
-      setErrorMessage(error.message || 'Could not join the match.')
+      setToast({ message: error.message || 'We could not update your registration.', tone: 'error' })
     } finally {
       setJoiningId(null)
     }
@@ -95,26 +115,33 @@ function Fyp() {
       await signOut()
       navigate('/login', { replace: true })
     } catch (error) {
-      setErrorMessage(error.message || 'Could not sign out.')
+      setToast({ message: error.message || 'Could not sign out.', tone: 'error' })
     }
   }
 
   async function handleCreated() {
     await loadData()
-    setNotice('Match published.')
+    setToast({ message: 'Match published.', tone: 'success' })
   }
 
   return (
     <main className="min-h-screen w-full bg-(--bg) text-(--text)">
-      <div className="flex min-h-screen w-full justify-center gap-8 px-4 sm:px-6 lg:gap-10 lg:px-8">
+      <div className="mx-auto flex min-h-screen w-full max-w-7xl justify-center gap-8 px-4 sm:px-6 lg:gap-10 lg:px-8">
         <DesktopNav onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} user={user} />
-        <section aria-label="Available matches" className="flex w-full min-w-0 max-w-lg flex-col gap-5 pb-28 lg:pb-10">
+        <section aria-label="Available matches" className="flex w-full min-w-0 max-w-2xl flex-col gap-5 pb-28 lg:pb-10">
           <FypHeader onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} />
           {errorMessage && (
             <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
           )}
-          {notice && (
-            <p className="auth-feedback auth-feedback--success" role="status">{notice}</p>
+          {toast && (
+            <div
+              className={`toast-enter fixed left-1/2 top-4 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl px-5 py-3 text-center text-sm font-semibold text-white ${
+                toast.tone === 'success' ? 'bg-green-600' : 'bg-red-600'
+              }`}
+              role={toast.tone === 'success' ? 'status' : 'alert'}
+            >
+              {toast.message}
+            </div>
           )}
           {isLoading ? (
             <p className="py-12 text-center text-sm text-(--text)/60">Loading matches…</p>
@@ -124,6 +151,7 @@ function Fyp() {
                 <FeedPost
                   hasJoined={joinedMatchIds.has(String(match.id))}
                   isJoining={joiningId === match.id}
+                  isOwnPost={match.authorUsername === myUsername}
                   key={match.id}
                   onJoin={handleJoin}
                   post={match}
@@ -137,7 +165,7 @@ function Fyp() {
                 Publish the first match and find the players you need.
               </p>
               <button
-                    className="mt-5 rounded-xl bg-(--text) px-5 py-3 text-sm font-semibold cursor-pointer text-(--bg) transition hover:bg-(--text)/80"
+                className="mt-5 cursor-pointer rounded-xl bg-(--text) px-5 py-3 text-sm font-semibold text-(--bg) transition hover:bg-(--text)/80"
                 onClick={() => setIsCreateOpen(true)}
                 type="button"
               >
@@ -146,7 +174,7 @@ function Fyp() {
             </div>
           )}
         </section>
-        <div className="hidden w-64 shrink-0 xl:block" aria-hidden="true" />
+        <div className="hidden w-44 shrink-0 xl:block" aria-hidden="true" />
       </div>
       <BottomNavigation onCreate={() => setIsCreateOpen(true)} />
       {isCreateOpen && (
