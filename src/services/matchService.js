@@ -12,6 +12,7 @@ function getEnglishError(error, fallback, context) {
   const knownErrors = {
     'Devi accedere per aggiungere un campo.': 'Sign in to add a venue.',
     'Completa correttamente tutti i dati del campo.': 'Please complete all venue details.',
+    'Non è stato possibile associare il quartiere al campo.': 'We could not match this neighborhood to the venue. Please check the neighborhood, postal code, and city.',
     'Non è stato trovato il tuo profilo.': 'Your profile could not be found.',
     'La squadra deve avere almeno un posto disponibile.': 'The team must have at least one available place.',
     'La data della partita deve essere futura.': 'The match date must be in the future.',
@@ -115,7 +116,7 @@ export async function getFields() {
     .from('campo')
     .select(`
       id_campo, nome, immagine, tariffa_oraria, chiuso_o_aperto,
-      zona:zona!campo_nome_quartiere_fkey(nome_quartiere, citta)
+      zona:zona!campo_id_zona_fkey(nome_quartiere, cap, citta)
     `)
     .eq('chiuso_o_aperto', true)
     .order('nome')

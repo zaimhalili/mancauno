@@ -161,7 +161,7 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
             </label>
             <label className="auth-field">
               <span>Hourly rate (€)</span>
-              <input className="match-form-input" min="0" name="hourlyRate" required step="0.01" type="number" />
+              <input className="match-form-input" max="999999.99" min="0" name="hourlyRate" required step="0.01" type="number" />
             </label>
             <label className="auth-field sm:col-span-2">
               <span>Venue photo (optional, JPG/PNG/WebP under 5 MB)</span>

@@ -36,18 +36,18 @@ on conflict (nome_quartiere) do update set
   citta = excluded.citta;
 
 insert into public.campo (
-  id_campo, nome, via, immagine, tariffa_oraria, chiuso_o_aperto, nome_quartiere
+  id_campo, nome, via, immagine, tariffa_oraria, chiuso_o_aperto, id_zona
 ) values
-  (990001, 'Campo Isola Demo', 'Via Demo 1', null, 24.00, true, 'Isola Demo'),
-  (990002, 'Palestra Centro Demo', 'Via Demo 2', null, 18.00, true, 'Centro Demo'),
-  (990003, 'Campo Flaminio Demo', 'Via Demo 3', null, 20.00, true, 'Flaminio Demo')
+  (990001, 'Campo Isola Demo', 'Via Demo 1', null, 24.00, true, (select id_zona from public.zona where nome_quartiere = 'Isola Demo' and cap = '20159' and citta = 'Milano')),
+  (990002, 'Palestra Centro Demo', 'Via Demo 2', null, 18.00, true, (select id_zona from public.zona where nome_quartiere = 'Centro Demo' and cap = '10121' and citta = 'Torino')),
+  (990003, 'Campo Flaminio Demo', 'Via Demo 3', null, 20.00, true, (select id_zona from public.zona where nome_quartiere = 'Flaminio Demo' and cap = '00196' and citta = 'Roma'))
 on conflict (id_campo) do update set
   nome = excluded.nome,
   via = excluded.via,
   immagine = excluded.immagine,
   tariffa_oraria = excluded.tariffa_oraria,
   chiuso_o_aperto = excluded.chiuso_o_aperto,
-  nome_quartiere = excluded.nome_quartiere;
+  id_zona = excluded.id_zona;
 
 insert into public.gruppo (id_gruppo, nome, max_giocatori) values
   (990001, 'Calcetto amichevole demo', 10),
