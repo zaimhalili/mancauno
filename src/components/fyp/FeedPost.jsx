@@ -63,7 +63,7 @@ function FeedPost({
   const imageSource = imageFailed ? fallbackImage : post.image || fallbackImage
 
   async function sharePost() {
-    const url = `${window.location.origin}${import.meta.env.BASE_URL}fyp#${post.id}`
+    const url = `${window.location.origin}/fyp#${post.id}`
     setShareMessage('')
 
     if (navigator.share) {
@@ -129,6 +129,11 @@ function FeedPost({
     } finally {
       setDeletingCommentId(null)
     }
+  }
+
+  async function changeReaction(reaction) {
+    const nextComments = await onSetReaction(post.id, myReaction === reaction ? null : reaction)
+    if (Array.isArray(nextComments)) setComments(nextComments)
   }
 
   return (
@@ -289,7 +294,7 @@ function FeedPost({
                       }`}
                       disabled={isReacting}
                       key={reaction}
-                      onClick={() => onSetReaction(post.id, myReaction === reaction ? null : reaction)}
+                      onClick={() => changeReaction(reaction)}
                       title={reaction}
                       type="button"
                     >
@@ -329,7 +334,7 @@ function FeedPost({
                           >
                             @{commentItem.username}
                           </Link>
-                          {commentItem.isMine && (
+                          {commentItem.isMine && commentItem.type !== 'reazione' && (
                             <button
                               className="shrink-0 text-xs text-(--error-text) hover:underline disabled:opacity-50"
                               disabled={deletingCommentId === commentItem.id}

@@ -9,6 +9,7 @@ import {
   getSocialProfile,
   unfollowPlayer,
 } from '../services/socialService'
+import { notify } from '../lib/notifications'
 
 function Connections({ type }) {
   const { username } = useParams()
@@ -16,7 +17,6 @@ function Connections({ type }) {
   const [players, setPlayers] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [busyUsername, setBusyUsername] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
   const isFollowersPage = type === 'followers'
 
   useEffect(() => {
@@ -29,7 +29,7 @@ function Connections({ type }) {
       setProfile(nextProfile)
       setPlayers(nextPlayers)
     }).catch((error) => {
-      if (active) setErrorMessage(error.message || 'Could not load this list.')
+      if (active) notify(error.message || 'Could not load this list.')
     }).finally(() => {
       if (active) setIsLoading(false)
     })
@@ -40,7 +40,6 @@ function Connections({ type }) {
 
   async function toggleFollow(targetUsername, isFollowing) {
     setBusyUsername(targetUsername)
-    setErrorMessage('')
     try {
       if (isFollowing) {
         await unfollowPlayer(targetUsername)
@@ -51,7 +50,7 @@ function Connections({ type }) {
         player.username === targetUsername ? { ...player, is_following: !isFollowing } : player
       )))
     } catch (error) {
-      setErrorMessage(error.message || 'Could not update your follow.')
+      notify(error.message || 'Could not update your follow.')
     } finally {
       setBusyUsername('')
     }
@@ -69,7 +68,6 @@ function Connections({ type }) {
         {profile && <p className="mt-1 text-sm text-(--text)/60">@{profile.username}</p>}
       </header>
 
-      {errorMessage && <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>}
       {isLoading ? (
         <p className="py-8 text-center text-sm text-(--text)/60">Loading {heading.toLowerCase()}…</p>
       ) : !profile ? (

@@ -92,6 +92,37 @@ on conflict (id_post_partita) do update set
   nome_sport = excluded.nome_sport,
   id_gruppo = excluded.id_gruppo;
 
+insert into public.commento_post (id_post_partita, codice_fiscale, contenuto)
+select demo.id_post_partita, demo.codice_fiscale, demo.contenuto
+from (values
+  (990001::bigint, 'CNTSRA98H62L219X', 'I can join. What level are you aiming for?'),
+  (990002::bigint, 'GRCLNE92S45H501O', 'I will bring an extra ball. See you there!'),
+  (990003::bigint, 'BNCLCU95C10F205G', 'Great venue for an evening game.')
+) as demo(id_post_partita, codice_fiscale, contenuto)
+where not exists (
+  select 1 from public.commento_post c
+  where c.id_post_partita = demo.id_post_partita
+    and c.codice_fiscale = demo.codice_fiscale
+    and c.contenuto = demo.contenuto
+);
+
+insert into public.reazione_post (id_post_partita, codice_fiscale, reazione)
+values
+  (990001, 'CNTSRA98H62L219X', '⚽'),
+  (990002, 'GRCLNE92S45H501O', '🔥'),
+  (990003, 'BNCLCU95C10F205G', '🏀')
+on conflict (id_post_partita, codice_fiscale)
+do update set reazione = excluded.reazione;
+
+insert into public.commento_post (
+  id_post_partita, codice_fiscale, tipo, reazione, data_creato
+)
+select r.id_post_partita, r.codice_fiscale, 'reazione', r.reazione, r.data_creato
+from public.reazione_post r
+where r.id_post_partita in (990001, 990002, 990003)
+on conflict (id_post_partita, codice_fiscale) where tipo = 'reazione'
+do update set reazione = excluded.reazione, data_creato = excluded.data_creato;
+
 insert into public.segue (codice_fiscale_seguace, codice_fiscale_seguito) values
   ('BNCLCU95C10F205G', 'CNTSRA98H62L219X'),
   ('CNTSRA98H62L219X', 'GRCLNE92S45H501O'),

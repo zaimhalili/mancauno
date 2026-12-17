@@ -14,7 +14,7 @@ Run this checklist against a Supabase staging project after applying all migrati
 
 - Publish a match with no description and with every required field; verify it appears in the feed.
 - Reject a blank title, past date, missing time, invalid sport/venue, and capacity below one.
-- Add a venue with a valid image, without an image, and with an image URL. Reject unsupported file types and files larger than 5 MB.
+- Add a venue with a valid image, without an image, and with an image URL. Confirm each supplied image previews and appears on the selected venue and match feed. Check that choosing a file clears the URL and entering a URL after choosing a file makes the URL the selected image. Reject unsupported file types and files larger than 5 MB.
 - Open a venue image URL that returns an error; verify the feed uses the sport fallback rather than a broken image.
 - Join a match, join it again, leave it, and rejoin it. Verify the registration is unique and available capacity changes correctly.
 - Fill the last available place from two accounts at nearly the same time. At most one succeeds; capacity never becomes negative.
@@ -26,7 +26,7 @@ Run this checklist against a Supabase staging project after applying all migrati
 - Comment on a match without joining it; verify the comment and author profile link appear.
 - Reject an empty comment and a comment exceeding 1,000 characters; allow a comment at the limit.
 - Delete your own comment and attempt to delete another user's comment.
-- React to a post without joining, switch reactions, and remove a reaction. Counts and selected state should update and each user should have at most one reaction per post.
+- React to a post without joining, switch reactions, and remove a reaction. Counts and selected state should update, the current reaction should appear in the comment thread as a reaction activity, and removing it should remove that activity. Each user should have at most one reaction per post.
 - Follow and unfollow another user; verify counts and follower/following lists. Self-follow must be rejected.
 
 ## Messages and access control
@@ -41,7 +41,7 @@ Run this checklist against a Supabase staging project after applying all migrati
 - Build and preview on localhost; verify manifest, install prompt, icons, and standalone launch.
 - Reload while offline: the app shell should open, while Supabase-backed data should report that a connection is needed rather than showing stale or invented data.
 - Check the feed, match dialog, profile, inbox, and chat at narrow mobile width and desktop width; confirm no horizontal overflow and all controls remain reachable.
-- Verify the selected light/dark theme persists after reload, and errors/success messages are readable and do not cover essential controls.
+- Verify the selected light/dark theme persists after reload. Trigger authentication, feed, match, profile, and chat errors and successes; confirm each notice is shown at the top center, is readable, disappears automatically, and is not duplicated as inline page text.
 
 ## Current automated checks
 

@@ -1,11 +1,17 @@
+import { useEffect } from 'react'
 import { ArrowRight, Moon, Sun, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SocialLayout from '../components/social/SocialLayout'
 import { useTheme } from '../context/useTheme'
+import { notify } from '../lib/notifications'
 
 function Settings() {
   const { theme, setTheme, persistenceError } = useTheme()
   const isDark = theme === 'dark'
+
+  useEffect(() => {
+    if (persistenceError) notify(persistenceError)
+  }, [persistenceError])
 
   return (
     <SocialLayout>
@@ -35,9 +41,6 @@ function Settings() {
             <p className="mt-3 text-xs text-(--text)/55" role="status">
               Current theme: {isDark ? 'Dark' : 'Light'}
             </p>
-            {persistenceError && (
-              <p className="mt-3 text-sm text-(--text)/70" role="status">{persistenceError}</p>
-            )}
           </div>
         </div>
       </section>

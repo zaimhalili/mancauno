@@ -226,32 +226,6 @@ button{
   gap: 16px;
 }
 
-.auth-feedback {
-  margin: 0 0 16px;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.auth-feedback--error {
-  border: 1px solid var(--error-border);
-  background: var(--error-bg);
-  color: var(--error-text);
-}
-
-.auth-feedback--success {
-  border: 1px solid var(--success-border);
-  background: var(--success-bg);
-  color: var(--success-text);
-}
-
-.auth-feedback code {
-  border-radius: 4px;
-  background: rgb(0 0 0 / 6%);
-  padding: 1px 4px;
-}
-
 .auth-input-wrap input::placeholder {
   color: var(--input-placeholder);
   opacity: 1;
@@ -365,12 +339,12 @@ button{
 @keyframes toast-enter {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-50% - 12px));
+    transform: translateX(-50%) translateY(-8px);
   }
 
   to {
     opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%) translateY(0);
   }
 }
 

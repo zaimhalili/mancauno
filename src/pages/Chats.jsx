@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PlayerAvatar from '../components/social/PlayerAvatar'
 import SocialLayout from '../components/social/SocialLayout'
 import { getChatList } from '../services/chatService'
+import { notify } from '../lib/notifications'
 
 function formatActivityTime(value) {
   return new Intl.DateTimeFormat(undefined, {
@@ -14,7 +15,7 @@ function formatActivityTime(value) {
 function Chats() {
   const [conversations, setConversations] = useState([])
   const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState('')
+  const lastLoadErrorRef = useRef('')
 
   useEffect(() => {
     let active = true
@@ -23,10 +24,14 @@ function Chats() {
         const nextConversations = await getChatList()
         if (active) {
           setConversations(nextConversations)
-          setErrorMessage('')
+          lastLoadErrorRef.current = ''
         }
       } catch (error) {
-        if (active) setErrorMessage(error.message || 'We could not load your conversations.')
+        const message = error.message || 'We could not load your conversations.'
+        if (active && lastLoadErrorRef.current !== message) {
+          notify(message)
+          lastLoadErrorRef.current = message
+        }
       } finally {
         if (active) setIsLoading(false)
       }
@@ -47,9 +52,6 @@ function Chats() {
         <h1 className="mt-1 text-2xl font-semibold">Your chats</h1>
       </header>
 
-      {errorMessage && (
-        <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
-      )}
       {isLoading ? (
         <p className="py-10 text-center text-sm text-(--text)/60">Loading conversations…</p>
       ) : conversations.length ? (
@@ -90,7 +92,7 @@ function Chats() {
                     className="mt-1 block truncate text-sm text-(--text)/60"
                     to={`/chat/${encodeURIComponent(conversation.username)}`}
                   >
-                    {conversation.lastMessage || 'Conversation started — send a message'}
+                    {conversation.lastMessage || 'Conversation started. Send a message'}
                   </Link>
                   <p className="mt-0.5 truncate text-xs text-(--text)/45">@{conversation.username}</p>
                 </div>

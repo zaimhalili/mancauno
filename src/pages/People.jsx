@@ -3,6 +3,7 @@ import { Search, UsersRound, X } from 'lucide-react'
 import PlayerCard from '../components/social/PlayerCard'
 import SocialLayout from '../components/social/SocialLayout'
 import { followPlayer, searchPlayers, unfollowPlayer } from '../services/socialService'
+import { notify } from '../lib/notifications'
 
 function People() {
   const [query, setQuery] = useState('')
@@ -10,35 +11,25 @@ function People() {
     query: '',
     players: [],
     loading: false,
-    error: '',
   })
   const [busyUsername, setBusyUsername] = useState('')
   const searchQuery = query.trim().replace(/^@/, '').replace(/\s+/g, ' ')
   const players = searchResult.query === searchQuery ? searchResult.players : []
   const isLoading = searchQuery.length >= 2
     && (searchResult.query !== searchQuery || searchResult.loading)
-  const errorMessage = searchResult.query === searchQuery ? searchResult.error : ''
-
   useEffect(() => {
     if (searchQuery.length < 2) return undefined
 
     let active = true
     const timer = window.setTimeout(async () => {
-      setSearchResult({ query: searchQuery, players: [], loading: true, error: '' })
+      setSearchResult({ query: searchQuery, players: [], loading: true })
       try {
         const results = await searchPlayers(searchQuery)
         if (active) {
-          setSearchResult({ query: searchQuery, players: results, loading: false, error: '' })
+          setSearchResult({ query: searchQuery, players: results, loading: false })
         }
       } catch (error) {
-        if (active) {
-          setSearchResult({
-            query: searchQuery,
-            players: [],
-            loading: false,
-            error: error.message || 'Could not search for players.',
-          })
-        }
+        if (active) notify(error.message || 'Could not search for players.')
       }
     }, 250)
 
@@ -69,10 +60,7 @@ function People() {
         )),
       }))
     } catch (error) {
-      setSearchResult((current) => ({
-        ...current,
-        error: error.message || 'Could not update your follow.',
-      }))
+      notify(error.message || 'Could not update your follow.')
     } finally {
       setBusyUsername('')
     }
@@ -112,9 +100,6 @@ function People() {
         )}
       </label>
 
-      {searchQuery.length >= 2 && errorMessage && (
-        <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
-      )}
       {isLoading ? (
         <p className="py-8 text-center text-sm text-(--text)/60">Searching players…</p>
       ) : searchQuery.length < 2 ? (

@@ -23,6 +23,7 @@ import {
 } from '../services/matchService'
 import { getSocialProfile } from '../services/socialService'
 import { signOut } from '../services/authService'
+import { notify } from '../lib/notifications'
 
 function fetchFeedData() {
   return Promise.all([
@@ -51,15 +52,6 @@ function Fyp() {
   const [deletingId, setDeletingId] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [toast, setToast] = useState(null)
-
-  useEffect(() => {
-    if (!toast) return undefined
-    const timer = window.setTimeout(() => setToast(null), 2500)
-    return () => window.clearTimeout(timer)
-  }, [toast])
-
   const loadData = useCallback(async () => {
     try {
       const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails, nextPostReactions] = await fetchFeedData()
@@ -70,9 +62,8 @@ function Fyp() {
       setMyUsername(myProfile?.username ?? '')
       setPostReactions(nextPostReactions)
       setMatchComments(matchDetails.comments)
-      setErrorMessage('')
     } catch (error) {
-      setErrorMessage(error.message || 'Could not load matches.')
+      notify(error.message || 'Could not load matches.')
     } finally {
       setIsLoading(false)
     }
@@ -89,9 +80,8 @@ function Fyp() {
       setMyUsername(myProfile?.username ?? '')
       setPostReactions(nextPostReactions)
       setMatchComments(matchDetails.comments)
-      setErrorMessage('')
     }).catch((error) => {
-      if (active) setErrorMessage(error.message || 'Could not load matches.')
+      if (active) notify(error.message || 'Could not load matches.')
     }).finally(() => {
       if (active) setIsLoading(false)
     })
@@ -109,7 +99,6 @@ function Fyp() {
 
   async function handleJoin(matchId, comment) {
     setJoiningId(matchId)
-    setErrorMessage('')
     try {
       if (joinedMatchIds.has(String(matchId))) {
         await unsubscribeFromMatch(matchId)
@@ -123,15 +112,15 @@ function Fyp() {
           next.delete(String(matchId))
           return next
         })
-        setToast({ message: 'You left the match.', tone: 'error' })
+        notify('You left the match.')
       } else {
         await joinMatch(matchId, comment)
         setJoinedMatchIds((previous) => new Set(previous).add(String(matchId)))
-        setToast({ message: 'You joined the match.', tone: 'success' })
+        notify('You joined the match.', 'success')
       }
       await loadData()
     } catch (error) {
-      setToast({ message: error.message || 'We could not update your registration.', tone: 'error' })
+      notify(error.message || 'We could not update your registration.')
     } finally {
       setJoiningId(null)
     }
@@ -141,10 +130,21 @@ function Fyp() {
     setReactingId(matchId)
     try {
       await setPostReaction(matchId, reaction)
-      setPostReactions(await getPostReactionSummary())
-      setToast({ message: 'Your reaction was updated.', tone: 'success' })
+      notify('Your reaction was updated.', 'success')
+      try {
+        const [nextPostReactions, nextComments] = await Promise.all([
+          getPostReactionSummary(),
+          getPostComments(matchId),
+        ])
+        setPostReactions(nextPostReactions)
+        return nextComments
+      } catch (error) {
+        notify(error.message || 'Your reaction was saved, but the post could not refresh.')
+        return null
+      }
     } catch (error) {
-      setToast({ message: error.message || 'We could not save your reaction.', tone: 'error' })
+      notify(error.message || 'We could not save your reaction.')
+      return null
     } finally {
       setReactingId(null)
     }
@@ -166,28 +166,27 @@ function Fyp() {
     setDeletingId(matchId)
     try {
       await deleteMatch(matchId)
-      setToast({ message: 'Match deleted.', tone: 'success' })
+      notify('Match deleted.', 'success')
       await loadData()
     } catch (error) {
-      setToast({ message: error.message || 'We could not delete this match.', tone: 'error' })
+      notify(error.message || 'We could not delete this match.')
     } finally {
       setDeletingId(null)
     }
   }
 
   async function handleSignOut() {
-    setErrorMessage('')
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch (error) {
-      setToast({ message: error.message || 'Could not sign out.', tone: 'error' })
+      notify(error.message || 'Could not sign out.')
     }
   }
 
   async function handleCreated() {
     await loadData()
-    setToast({ message: 'Match published.', tone: 'success' })
+    notify('Match published.', 'success')
   }
 
   return (
@@ -196,19 +195,6 @@ function Fyp() {
         <DesktopNav onCreate={() => setIsCreateOpen(true)} onSignOut={handleSignOut} user={user} />
         <section aria-label="Available matches" className="flex w-full min-w-0 max-w-2xl flex-col gap-5 pb-28 lg:pb-10">
           <FypHeader onCreate={() => setIsCreateOpen(true)} />
-          {errorMessage && (
-            <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
-          )}
-          {toast && (
-            <div
-              className={`toast-enter fixed left-1/2 top-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl px-5 py-3 text-center text-sm font-semibold text-white ${
-                toast.tone === 'success' ? 'bg-green-600' : 'bg-red-600'
-              }`}
-              role={toast.tone === 'success' ? 'status' : 'alert'}
-            >
-              {toast.message}
-            </div>
-          )}
           {isLoading ? (
             <p className="py-12 text-center text-sm text-(--text)/60">Loading matches…</p>
           ) : matches.length ? (
@@ -228,8 +214,8 @@ function Fyp() {
                   onAddComment={handleAddComment}
                   onDeleteComment={handleDeleteComment}
                   onLoadComments={getPostComments}
-                  onInteractionError={(message) => setToast({ message, tone: 'error' })}
-                  onInteractionSuccess={(message) => setToast({ message, tone: 'success' })}
+                  onInteractionError={(message) => notify(message)}
+                  onInteractionSuccess={(message) => notify(message, 'success')}
                   onJoin={handleJoin}
                   onSetReaction={handleSetReaction}
                   post={match}

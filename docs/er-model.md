@@ -15,7 +15,7 @@ Mancauno e un social network sportivo: i giocatori pubblicano partite aperte, si
 | `GRUPPO` | `id_gruppo` (PK), nome, max giocatori |
 | `POST_PARTITA` | `id_post_partita` (PK), titolo, stato, data/ora, descrizione opzionale, eta, posti, `codice_fiscale`/`id_campo`/`nome_sport`/`id_gruppo` (FK) |
 | `ISCRIZIONE` | `id_iscrizione` (PK tecnico), data, stato, nota privata opzionale, reazione legacy, `codice_fiscale`/`id_post_partita`/`id_gruppo` (FK) |
-| `COMMENTO_POST` | `id_commento` (PK), contenuto, data, `id_post_partita`/`codice_fiscale` (FK) |
+| `COMMENTO_POST` | `id_commento` (PK), tipo, contenuto opzionale, reazione opzionale, data, `id_post_partita`/`codice_fiscale` (FK) |
 | `REAZIONE_POST` | `id_post_partita` + `codice_fiscale` (PK composta), emoji, data |
 | `RECENSIONE_CAMPO` | `id_recensione_campo` (PK), voto, descrizione, `codice_fiscale`/`id_campo` (FK) |
 | `CHAT` | `id_chat` (PK), data creazione |
@@ -85,7 +85,9 @@ erDiagram
     bigint id_commento PK
     bigint id_post_partita FK
     text codice_fiscale FK
-    text contenuto
+    text tipo
+    text contenuto "opzionale per le attivita di reazione"
+    text reazione "opzionale"
     timestamptz data_creato
   }
   REAZIONE_POST {
@@ -151,7 +153,7 @@ erDiagram
 - Utente e partita sono in relazione N:M tramite `ISCRIZIONE`. Un utente puo iscriversi a molte partite e una partita puo avere molti iscritti; la coppia utente-partita e univoca.
 - Utente e chat sono in relazione N:M tramite `PARTECIPA`; i messaggi sono collegati a una chat e al loro mittente.
 - Il follow e una relazione N:M ricorsiva tra utenti, realizzata da `SEGUE`.
-- `COMMENTO_POST`, `REAZIONE_POST` e `RECENSIONE_CAMPO` sono entita associative tra utente e post/campo. `REAZIONE_POST` impone una sola reazione per utente e post; ogni utente puo invece scrivere piu commenti allo stesso post.
+- `COMMENTO_POST`, `REAZIONE_POST` e `RECENSIONE_CAMPO` sono entita associative tra utente e post/campo. `COMMENTO_POST` distingue i commenti testuali dalle attivita di reazione tramite `tipo`; una reazione ha l'emoji valorizzata e il contenuto testuale nullo. `REAZIONE_POST` mantiene conteggi e selezione e impone una sola reazione per utente e post. Ogni utente puo invece scrivere piu commenti testuali allo stesso post.
 - Un post ha un gruppo; un gruppo e associato al massimo a un post (vincolo univoco). La creazione applicativa crea entrambe le entita nella stessa transazione.
 
 ### Entita debole e N:M

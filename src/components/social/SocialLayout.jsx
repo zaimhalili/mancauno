@@ -1,22 +1,19 @@
-import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BottomNavigation from '../fyp/BottomNavigation'
 import DesktopNav from '../fyp/DesktopNav'
 import { useAuth } from '../../context/useAuth'
 import { signOut } from '../../services/authService'
+import { notify } from '../../lib/notifications'
 
 function SocialLayout({ children }) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [errorMessage, setErrorMessage] = useState('')
-
   async function handleSignOut() {
-    setErrorMessage('')
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch (error) {
-      setErrorMessage(error.message || 'Could not sign out.')
+      notify(error.message || 'Could not sign out.')
     }
   }
 
@@ -31,7 +28,6 @@ function SocialLayout({ children }) {
             </Link>
             <span className="hidden max-w-56 truncate text-sm text-(--text)/60 sm:block">{user?.email}</span>
           </header>
-          {errorMessage && <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>}
           {children}
         </section>
         <div aria-hidden="true" className="hidden w-44 shrink-0 xl:block" />

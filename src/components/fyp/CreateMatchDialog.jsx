@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/useAuth'
 import { uploadVenueImage } from '../../services/avatarService'
 import { createField, createMatch } from '../../services/matchService'
+import footballPitch from '../../assets/feed/football1.jpg'
+import { notify } from '../../lib/notifications'
 
 const sportLabels = {
   Calcio: 'Football',
@@ -14,11 +16,14 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
   const { user } = useAuth()
   const [addingField, setAddingField] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
   const [fieldId, setFieldId] = useState('')
   const [fieldImage, setFieldImage] = useState(null)
   const [fieldImagePreview, setFieldImagePreview] = useState('')
+  const [fieldImageUrl, setFieldImageUrl] = useState('')
+  const [venuePreviewFailed, setVenuePreviewFailed] = useState(false)
+  const fieldImageInput = useRef(null)
   const [minimumMatchDate] = useState(() => new Date().toLocaleDateString('sv-SE'))
+  const selectedField = fields.find((field) => String(field.id_campo) === fieldId)
 
   useEffect(() => () => {
     if (fieldImagePreview) URL.revokeObjectURL(fieldImagePreview)
@@ -28,11 +33,23 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
     const file = event.currentTarget.files?.[0] ?? null
     setFieldImage(file)
     setFieldImagePreview(file ? URL.createObjectURL(file) : '')
+    if (file) setFieldImageUrl('')
+    setVenuePreviewFailed(false)
+  }
+
+  function handleFieldImageUrlChange(event) {
+    const url = event.currentTarget.value
+    setFieldImageUrl(url)
+    if (url) {
+      setFieldImage(null)
+      setFieldImagePreview('')
+      if (fieldImageInput.current) fieldImageInput.current.value = ''
+    }
+    setVenuePreviewFailed(false)
   }
 
   async function submitMatch(event) {
     event.preventDefault()
-    setErrorMessage('')
     setIsSubmitting(true)
     const formData = new FormData(event.currentTarget)
 
@@ -50,7 +67,7 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
       await onCreated()
       onClose()
     } catch (error) {
-      setErrorMessage(error.message || 'Could not publish the match.')
+      notify(error.message || 'Could not publish the match.')
     } finally {
       setIsSubmitting(false)
     }
@@ -58,14 +75,13 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
 
   async function submitField(event) {
     event.preventDefault()
-    setErrorMessage('')
     setIsSubmitting(true)
     const formData = new FormData(event.currentTarget)
 
     try {
       const selectedImage = fieldImage?.size
         ? await uploadVenueImage(user.id, fieldImage)
-        : formData.get('imageUrl')
+        : fieldImageUrl.trim() || null
       const newFieldId = await createField({
         name: formData.get('name'),
         street: formData.get('street'),
@@ -78,8 +94,9 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
       await onReloadFields(newFieldId)
       setFieldId(String(newFieldId))
       setAddingField(false)
+      notify('Venue added.', 'success')
     } catch (error) {
-      setErrorMessage(error.message || 'Could not add the venue.')
+      notify(error.message || 'Could not add the venue.')
     } finally {
       setIsSubmitting(false)
     }
@@ -105,7 +122,7 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
             </h2>
             <p className="mt-1 text-sm text-(--text)/65">
               {addingField
-                ? 'The venue will be added to the selected neighborhood.'
+                ? 'Add venue details only. Choose a match date and time after returning to the match form.'
                 : 'The team and its available places are created with the match.'}
             </p>
           </div>
@@ -119,8 +136,6 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
             ×
           </button>
         </div>
-
-        {errorMessage && <p className="auth-feedback auth-feedback--error mb-4" role="alert">{errorMessage}</p>}
 
         {addingField ? (
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={submitField}>
@@ -155,19 +170,29 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
                 className="match-form-input"
                 name="imageFile"
                 onChange={handleFieldImageChange}
+                ref={fieldImageInput}
                 type="file"
               />
             </label>
-            {fieldImagePreview && (
+            {(fieldImagePreview || fieldImageUrl.trim()) && (
               <img
                 alt="Venue photo preview"
                 className="max-h-40 w-full rounded-xl object-cover sm:col-span-2"
-                src={fieldImagePreview}
+                onError={() => setVenuePreviewFailed(true)}
+                src={venuePreviewFailed ? footballPitch : fieldImagePreview || fieldImageUrl.trim()}
               />
             )}
             <label className="auth-field sm:col-span-2">
-              <span>Or use an image URL (optional)</span>
-              <input className="match-form-input" maxLength={1000} name="imageUrl" type="url" />
+              <span>Or paste a public image URL (optional)</span>
+              <input
+                className="match-form-input"
+                maxLength={1000}
+                name="imageUrl"
+                onChange={handleFieldImageUrlChange}
+                placeholder="https://example.com/venue.jpg"
+                type="url"
+                value={fieldImageUrl}
+              />
             </label>
             <div className="flex justify-between gap-3 sm:col-span-2">
               <button className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-(--text)/5" onClick={() => setAddingField(false)} type="button">
@@ -190,6 +215,14 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
                 <option disabled value="">Choose a sport</option>
                 {sports.map((sport) => <option key={sport} value={sport}>{sportLabels[sport] || sport}</option>)}
               </select>
+              {selectedField?.immagine && (
+                <img
+                  alt={`${selectedField.nome} venue`}
+                  className="mt-2 max-h-32 w-full rounded-xl object-cover"
+                  onError={() => setVenuePreviewFailed(true)}
+                  src={venuePreviewFailed ? footballPitch : selectedField.immagine}
+                />
+              )}
             </label>
             <div className="auth-field">
               <div className="flex items-center justify-between gap-2">
@@ -206,7 +239,10 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
                 className="match-form-input"
                 id="match-venue"
                 name="fieldId"
-                onChange={(event) => setFieldId(event.target.value)}
+                onChange={(event) => {
+                  setFieldId(event.target.value)
+                  setVenuePreviewFailed(false)
+                }}
                 required
                 value={fieldId}
               >
@@ -224,7 +260,7 @@ function CreateMatchDialog({ fields, onClose, onCreated, onReloadFields, sports 
               </p>
             )}
             <label className="auth-field">
-              <span>Data</span>
+              <span>Match date</span>
               <input
                 className="match-form-input"
                 min={minimumMatchDate}

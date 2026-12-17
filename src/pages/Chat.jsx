@@ -5,6 +5,7 @@ import SocialLayout from '../components/social/SocialLayout'
 import PlayerAvatar from '../components/social/PlayerAvatar'
 import { getChatMessages, getOrCreateOrganizerChat, sendChatMessage } from '../services/chatService'
 import { getSocialProfile } from '../services/socialService'
+import { notify } from '../lib/notifications'
 
 function formatMessageTime(value) {
   return new Intl.DateTimeFormat(undefined, {
@@ -15,36 +16,30 @@ function formatMessageTime(value) {
 
 function Chat() {
   const { username = '' } = useParams()
-  const [openResult, setOpenResult] = useState({ username: null, chatId: null, error: '', loading: true })
+  const [openResult, setOpenResult] = useState({ username: null, chatId: null, loading: true })
   const [messageResult, setMessageResult] = useState({ chatId: null, messages: [] })
   const [draftResult, setDraftResult] = useState({ chatId: null, text: '' })
   const [sendingChatId, setSendingChatId] = useState(null)
-  const [actionError, setActionError] = useState({ chatId: null, message: '' })
   const [peerResult, setPeerResult] = useState({ username: null, profile: null })
   const endOfMessagesRef = useRef(null)
   const lastMessageIdRef = useRef(null)
+  const lastLoadErrorRef = useRef('')
   const chatId = openResult.username === username ? openResult.chatId : null
   const isOpening = openResult.username !== username || openResult.loading
   const messages = messageResult.chatId === chatId ? messageResult.messages : []
   const draft = draftResult.chatId === chatId ? draftResult.text : ''
   const isSending = sendingChatId === chatId
-  const errorMessage = (openResult.username === username ? openResult.error : '')
-    || (actionError.chatId === chatId ? actionError.message : '')
   const peerProfile = peerResult.username === username ? peerResult.profile : null
 
   useEffect(() => {
     let active = true
 
     getOrCreateOrganizerChat(username).then((id) => {
-      if (active) setOpenResult({ username, chatId: id, error: '', loading: false })
+      if (active) setOpenResult({ username, chatId: id, loading: false })
     }).catch((error) => {
       if (active) {
-        setOpenResult({
-          username,
-          chatId: null,
-          error: error.message || 'We could not open this conversation.',
-          loading: false,
-        })
+        notify(error.message || 'We could not open this conversation.')
+        setOpenResult({ username, chatId: null, loading: false })
       }
     })
 
@@ -74,14 +69,13 @@ function Chat() {
         const nextMessages = await getChatMessages(chatId)
         if (active) {
           setMessageResult({ chatId, messages: nextMessages })
-          setActionError({ chatId, message: '' })
+          lastLoadErrorRef.current = ''
         }
       } catch (error) {
-        if (active) {
-          setActionError({
-            chatId,
-            message: error.message || 'We could not load this conversation.',
-          })
+        const message = error.message || 'We could not load this conversation.'
+        if (active && lastLoadErrorRef.current !== message) {
+          notify(message)
+          lastLoadErrorRef.current = message
         }
       }
     }
@@ -109,20 +103,16 @@ function Chat() {
     if (!text || chatId === null || isSending) return
 
     setSendingChatId(chatId)
-    setActionError({ chatId, message: '' })
     try {
       await sendChatMessage(chatId, text)
       setDraftResult({ chatId, text: '' })
       try {
         setMessageResult({ chatId, messages: await getChatMessages(chatId) })
       } catch (error) {
-        setActionError({
-          chatId,
-          message: error.message || 'Your message was sent, but the conversation could not refresh.',
-        })
+        notify(error.message || 'Your message was sent, but the conversation could not refresh.')
       }
     } catch (error) {
-      setActionError({ chatId, message: error.message || 'We could not send your message.' })
+      notify(error.message || 'We could not send your message.')
     } finally {
       setSendingChatId(null)
     }
@@ -160,9 +150,6 @@ function Chat() {
         </div>
       </header>
 
-      {errorMessage && (
-        <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>
-      )}
       {isOpening ? (
         <p className="py-10 text-center text-sm text-(--text)/60">Opening conversation…</p>
       ) : chatId !== null ? (

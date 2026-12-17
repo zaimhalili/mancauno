@@ -23,6 +23,14 @@ create table public.reazione_post (
   primary key (id_post_partita, codice_fiscale)
 );
 
+insert into public.reazione_post (
+  id_post_partita, codice_fiscale, reazione, data_creato
+)
+select i.id_post_partita, i.codice_fiscale, i.reazione, i.data
+from public.iscrizione i
+where i.reazione in ('👍', '🔥', '💪', '⚽', '🏀', '🎾', '🏐')
+on conflict (id_post_partita, codice_fiscale) do nothing;
+
 create index reazione_post_match_idx
   on public.reazione_post (id_post_partita, reazione);
 
@@ -118,12 +126,12 @@ begin
     raise exception 'This match is no longer available for comments.';
   end if;
 
-  insert into public.commento_post (
+  insert into public.commento_post as new_comment (
     id_post_partita, codice_fiscale, contenuto
   ) values (
     p_id_post_partita, v_codice_fiscale, trim(p_contenuto)
   )
-  returning id_commento into v_id_commento;
+  returning new_comment.id_commento into v_id_commento;
 
   return query
   select c.id_commento, c.contenuto, c.data_creato, u.username,

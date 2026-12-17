@@ -11,6 +11,7 @@ import {
   getSocialProfile,
   unfollowPlayer,
 } from '../services/socialService'
+import { notify } from '../lib/notifications'
 
 function Profile() {
   const { username: routeUsername } = useParams()
@@ -19,33 +20,24 @@ function Profile() {
   const [profileResult, setProfileResult] = useState({
     username: null,
     profile: null,
-    error: '',
     loading: true,
   })
   const [isUpdatingFollow, setIsUpdatingFollow] = useState(false)
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
-  const [followError, setFollowError] = useState('')
-  const [avatarError, setAvatarError] = useState('')
-  const [signOutError, setSignOutError] = useState('')
   const routeKey = routeUsername ?? null
   const isCurrentRoute = profileResult.username === routeKey
   const profile = isCurrentRoute ? profileResult.profile : null
-  const errorMessage = isCurrentRoute ? profileResult.error : ''
   const isLoading = !isCurrentRoute || profileResult.loading
 
   const loadProfile = useCallback(async (isActive = () => true) => {
     try {
       const nextProfile = await getSocialProfile(routeUsername ?? null)
       if (!isActive()) return
-      setProfileResult({ username: routeUsername ?? null, profile: nextProfile, error: '', loading: false })
+      setProfileResult({ username: routeUsername ?? null, profile: nextProfile, loading: false })
     } catch (error) {
       if (isActive()) {
-        setProfileResult({
-          username: routeUsername ?? null,
-          profile: null,
-          error: error.message || 'Could not load this profile.',
-          loading: false,
-        })
+        notify(error.message || 'Could not load this profile.')
+        setProfileResult({ username: routeUsername ?? null, profile: null, loading: false })
       }
     }
   }, [routeUsername])
@@ -57,18 +49,13 @@ function Profile() {
         setProfileResult({
           username: routeUsername ?? null,
           profile: nextProfile,
-          error: '',
           loading: false,
         })
       }
     }).catch((error) => {
       if (active) {
-        setProfileResult({
-          username: routeUsername ?? null,
-          profile: null,
-          error: error.message || 'Could not load this profile.',
-          loading: false,
-        })
+        notify(error.message || 'Could not load this profile.')
+        setProfileResult({ username: routeUsername ?? null, profile: null, loading: false })
       }
     })
     return () => {
@@ -79,7 +66,6 @@ function Profile() {
   async function toggleFollow() {
     if (!profile || profile.is_self || isUpdatingFollow) return
     setIsUpdatingFollow(true)
-    setFollowError('')
     try {
       if (profile.is_following) {
         await unfollowPlayer(profile.username)
@@ -87,8 +73,9 @@ function Profile() {
         await followPlayer(profile.username)
       }
       await loadProfile()
+      notify(profile.is_following ? 'You unfollowed this player.' : 'You are now following this player.', 'success')
     } catch (error) {
-      setFollowError(error.message || 'Could not update your follow.')
+      notify(error.message || 'Could not update your follow.')
     } finally {
       setIsUpdatingFollow(false)
     }
@@ -100,12 +87,12 @@ function Profile() {
     if (!file) return
 
     setIsUploadingAvatar(true)
-    setAvatarError('')
     try {
       await uploadProfileAvatar(user.id, file)
       await loadProfile()
+      notify('Profile photo updated.', 'success')
     } catch (error) {
-      setAvatarError(error.message || 'We could not update your profile photo.')
+      notify(error.message || 'We could not update your profile photo.')
     } finally {
       input.value = ''
       setIsUploadingAvatar(false)
@@ -113,12 +100,11 @@ function Profile() {
   }
 
   async function handleSignOut() {
-    setSignOutError('')
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch (error) {
-      setSignOutError(error.message || 'Could not sign out.')
+      notify(error.message || 'Could not sign out.')
     }
   }
 
@@ -141,11 +127,6 @@ function Profile() {
         <h1 className="mt-1 text-2xl font-semibold">Profile</h1>
       </header>
 
-      {(errorMessage || followError || avatarError || signOutError) && (
-        <p className="auth-feedback auth-feedback--error" role="alert">
-          {errorMessage || followError || avatarError || signOutError}
-        </p>
-      )}
       {isLoading ? (
         <p className="py-10 text-center text-sm text-(--text)/60">Loading profile…</p>
       ) : !profile ? (

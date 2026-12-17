@@ -12,6 +12,7 @@ import Profile from './pages/Profile'
 import Signup from './pages/Signup'
 import Settings from './pages/Settings'
 import { useAuth } from './context/useAuth'
+import ToastViewport from './components/ToastViewport'
 
 const PwaControls = lazy(() => import('./components/PwaControls'))
 
@@ -26,6 +27,7 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <>
+      <ToastViewport />
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />

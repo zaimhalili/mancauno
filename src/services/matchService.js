@@ -114,7 +114,7 @@ export async function getFields() {
   const { data, error } = await getClient()
     .from('campo')
     .select(`
-      id_campo, nome, tariffa_oraria, chiuso_o_aperto,
+      id_campo, nome, immagine, tariffa_oraria, chiuso_o_aperto,
       zona:zona!campo_nome_quartiere_fkey(nome_quartiere, citta)
     `)
     .eq('chiuso_o_aperto', true)
@@ -206,7 +206,11 @@ export async function getPostComments(matchId) {
 function mapPostComment(comment) {
   return {
     id: comment.id_commento,
-    text: comment.contenuto,
+    text: comment.tipo === 'reazione'
+      ? `Reacted with ${comment.reazione}`
+      : comment.contenuto,
+    type: comment.tipo,
+    reaction: comment.reazione,
     createdAt: comment.data_creato,
     username: comment.username,
     avatarUrl: comment.avatar_url,

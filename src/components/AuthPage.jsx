@@ -4,13 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import Pitch from '../assets/pitch.jpg'
 import { useAuth } from '../context/useAuth'
 import { sendPasswordReset, signIn, signUp, updatePassword } from '../services/authService'
+import { notify } from '../lib/notifications'
 
 function AuthPage({ isSignup = false, isResetPassword = false }) {
   const [isLeaving, setIsLeaving] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
   const [signupDetails, setSignupDetails] = useState({
     nome: '',
     cognome: '',
@@ -21,7 +20,6 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
     provincia_nascita: '',
   })
   const [codiceFiscaleCountries, setCodiceFiscaleCountries] = useState([])
-  const [countryLoadError, setCountryLoadError] = useState('')
   const [codiceFiscaleResult, setCodiceFiscaleResult] = useState(null)
   const navigate = useNavigate()
   const { isConfigured, loading, recoveryMode, user } = useAuth()
@@ -43,6 +41,22 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
   const isCalculatingCodiceFiscale = hasFiscalDetails && !currentFiscalResult
 
   useEffect(() => {
+    if (!isConfigured) {
+      notify('Supabase is not configured. Add the project URL and publishable key to the environment, then restart the app.')
+    }
+  }, [isConfigured])
+
+  useEffect(() => {
+    if (isResetPassword && !recoveryMode) {
+      notify('Open the link in your email to reset your password.')
+    }
+  }, [isResetPassword, recoveryMode])
+
+  useEffect(() => {
+    if (codiceFiscaleError) notify(codiceFiscaleError)
+  }, [codiceFiscaleError])
+
+  useEffect(() => {
     let active = true
     import('../services/codiceFiscaleService').then(({ getCodiceFiscaleCountries }) => (
       getCodiceFiscaleCountries()
@@ -50,7 +64,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
       if (active) setCodiceFiscaleCountries(countries)
     }).catch((error) => {
       console.error('Could not load birthplace countries:', error)
-      if (active) setCountryLoadError('We could not load birthplace countries. Refresh the page and try again.')
+      if (active) notify('We could not load birthplace countries. Refresh the page and try again.')
     })
 
     return () => {
@@ -107,8 +121,6 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
 
   async function submitForm(event) {
     event.preventDefault()
-    setErrorMessage('')
-    setSuccessMessage('')
     setIsSubmitting(true)
 
     const formData = new FormData(event.currentTarget)
@@ -119,7 +131,7 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
       if (isResetPassword) {
         const confirmation = String(formData.get('password-confirmation') ?? '')
         if (password !== confirmation) {
-          setErrorMessage('The passwords do not match.')
+          notify('The passwords do not match.')
           return
         }
         await updatePassword(password)
@@ -160,14 +172,14 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
         if (session) {
           navigate('/fyp', { replace: true })
         } else {
-          setSuccessMessage('Account created. Check your email to confirm your registration, then sign in.')
+          notify('Account created. Check your email to confirm your registration, then sign in.', 'success')
         }
       } else {
         await signIn(email, password)
         navigate('/fyp', { replace: true })
       }
     } catch (error) {
-      setErrorMessage(error.message || 'Something went wrong. Please try again.')
+      notify(error.message || 'Something went wrong. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -176,18 +188,16 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
   async function requestPasswordReset() {
     const email = document.getElementById('auth-email')?.value.trim()
     if (!email) {
-      setErrorMessage('Enter your email to receive a password reset link.')
+      notify('Enter your email to receive a password reset link.')
       return
     }
 
-    setErrorMessage('')
-    setSuccessMessage('')
     setIsSubmitting(true)
     try {
       await sendPasswordReset(email)
-      setSuccessMessage('If an account exists for this email, you will receive a password reset link.')
+      notify('If an account exists for this email, you will receive a password reset link.', 'success')
     } catch (error) {
-      setErrorMessage(error.message || 'Could not send the link. Please try again.')
+      notify(error.message || 'Could not send the link. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -227,18 +237,6 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
             </p>
           </header>
 
-          {!isConfigured && (
-            <p className="auth-feedback auth-feedback--error" role="alert">
-              Supabase is not configured yet. Copy <code>.env.example</code> to <code>.env.local</code> and add your project URL and publishable key.
-            </p>
-          )}
-          {isResetPassword && !recoveryMode && (
-            <p className="auth-feedback auth-feedback--error" role="alert">
-              Open the link in your email to reset your password.
-            </p>
-          )}
-          {errorMessage && <p className="auth-feedback auth-feedback--error" role="alert">{errorMessage}</p>}
-          {successMessage && <p className="auth-feedback auth-feedback--success" role="status">{successMessage}</p>}
           <form className="auth-form" onSubmit={submitForm}>
             {isSignup && (
               <>
@@ -345,17 +343,11 @@ function AuthPage({ isSignup = false, isResetPassword = false }) {
                       The foreign country code is used as the birthplace for the tax code.
                     </p>
                   )}
-                  {countryLoadError && (
-                    <p className="auth-feedback auth-feedback--error sm:col-span-2" role="alert">{countryLoadError}</p>
-                  )}
                   <p className="text-xs leading-relaxed text-(--text)/60 sm:col-span-2" id="auth-fiscal-code-help">
                     Your code is calculated in your browser from these details. Check it against your official documents; the tax authority may assign corrections.
                   </p>
                   {isCalculatingCodiceFiscale && (
                     <p className="text-sm text-(--text)/60 sm:col-span-2" role="status">Calculating tax code…</p>
-                  )}
-                  {codiceFiscaleError && (
-                    <p className="auth-feedback auth-feedback--error sm:col-span-2" role="alert">{codiceFiscaleError}</p>
                   )}
                   <div className="auth-field">
                     <label htmlFor="auth-level">Playing level</label>
