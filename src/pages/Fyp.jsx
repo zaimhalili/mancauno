@@ -11,10 +11,14 @@ import {
   getMatches,
   getMyMatchIds,
   getMyMatchReactions,
+  getPostComments,
+  getPostReactionSummary,
   getSports,
+  addPostComment,
   deleteMatch,
+  deletePostComment,
   joinMatch,
-  setMatchReaction,
+  setPostReaction,
   unsubscribeFromMatch,
 } from '../services/matchService'
 import { getSocialProfile } from '../services/socialService'
@@ -28,6 +32,7 @@ function fetchFeedData() {
     getSports(),
     getSocialProfile(),
     getMyMatchReactions(),
+    getPostReactionSummary(),
   ])
 }
 
@@ -39,7 +44,7 @@ function Fyp() {
   const [sports, setSports] = useState([])
   const [myUsername, setMyUsername] = useState('')
   const [joinedMatchIds, setJoinedMatchIds] = useState(new Set())
-  const [matchReactions, setMatchReactions] = useState(new Map())
+  const [postReactions, setPostReactions] = useState(new Map())
   const [matchComments, setMatchComments] = useState(new Map())
   const [joiningId, setJoiningId] = useState(null)
   const [reactingId, setReactingId] = useState(null)
@@ -57,13 +62,13 @@ function Fyp() {
 
   const loadData = useCallback(async () => {
     try {
-      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails] = await fetchFeedData()
+      const [nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails, nextPostReactions] = await fetchFeedData()
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
-      setMatchReactions(matchDetails.reactions)
+      setPostReactions(nextPostReactions)
       setMatchComments(matchDetails.comments)
       setErrorMessage('')
     } catch (error) {
@@ -75,14 +80,14 @@ function Fyp() {
 
   useEffect(() => {
     let active = true
-    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails]) => {
+    fetchFeedData().then(([nextMatches, nextJoinedIds, nextFields, nextSports, myProfile, matchDetails, nextPostReactions]) => {
       if (!active) return
       setMatches(nextMatches)
       setJoinedMatchIds(nextJoinedIds)
       setFields(nextFields)
       setSports(nextSports)
       setMyUsername(myProfile?.username ?? '')
-      setMatchReactions(matchDetails.reactions)
+      setPostReactions(nextPostReactions)
       setMatchComments(matchDetails.comments)
       setErrorMessage('')
     }).catch((error) => {
@@ -113,11 +118,6 @@ function Fyp() {
           next.delete(String(matchId))
           return next
         })
-        setMatchReactions((previous) => {
-          const next = new Map(previous)
-          next.delete(String(matchId))
-          return next
-        })
         setMatchComments((previous) => {
           const next = new Map(previous)
           next.delete(String(matchId))
@@ -140,22 +140,22 @@ function Fyp() {
   async function handleSetReaction(matchId, reaction) {
     setReactingId(matchId)
     try {
-      await setMatchReaction(matchId, reaction)
-      setMatchReactions((previous) => {
-        const next = new Map(previous)
-        if (reaction) {
-          next.set(String(matchId), reaction)
-        } else {
-          next.delete(String(matchId))
-        }
-        return next
-      })
+      await setPostReaction(matchId, reaction)
+      setPostReactions(await getPostReactionSummary())
       setToast({ message: 'Your reaction was updated.', tone: 'success' })
     } catch (error) {
       setToast({ message: error.message || 'We could not save your reaction.', tone: 'error' })
     } finally {
       setReactingId(null)
     }
+  }
+
+  async function handleAddComment(matchId, text) {
+    return addPostComment(matchId, text)
+  }
+
+  async function handleDeleteComment(commentId) {
+    await deletePostComment(commentId)
   }
 
   async function handleDelete(matchId) {
@@ -221,9 +221,15 @@ function Fyp() {
                   isOwnPost={match.authorUsername === myUsername}
                   isReacting={reactingId === match.id}
                   key={match.id}
-                  myReaction={matchReactions.get(String(match.id))}
+                  myReaction={postReactions.get(String(match.id))?.selected}
+                  reactionCounts={postReactions.get(String(match.id))?.counts}
                   myComment={matchComments.get(String(match.id))}
                   onDelete={handleDelete}
+                  onAddComment={handleAddComment}
+                  onDeleteComment={handleDeleteComment}
+                  onLoadComments={getPostComments}
+                  onInteractionError={(message) => setToast({ message, tone: 'error' })}
+                  onInteractionSuccess={(message) => setToast({ message, tone: 'success' })}
                   onJoin={handleJoin}
                   onSetReaction={handleSetReaction}
                   post={match}

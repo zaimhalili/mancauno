@@ -6,11 +6,13 @@ import {
   Euro,
   MapPin,
   Share2,
+  MessageCircle,
   Trash2,
   UsersRound,
   XCircle,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import PlayerAvatar from '../social/PlayerAvatar'
 import basketballCourt from '../../assets/feed/basketballCourt.jpg'
 import footballPitch from '../../assets/feed/football1.jpg'
 import volleyballCourt from '../../assets/feed/volleyball1.jpg'
@@ -37,20 +39,31 @@ function FeedPost({
   isOwnPost,
   myReaction,
   myComment,
+  reactionCounts,
   isReacting,
   onJoin,
   onDelete,
+  onLoadComments,
+  onAddComment,
+  onDeleteComment,
   onSetReaction,
+  onInteractionError,
+  onInteractionSuccess,
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [comment, setComment] = useState('')
+  const [signupNote, setSignupNote] = useState('')
   const [shareMessage, setShareMessage] = useState('')
+  const [comments, setComments] = useState([])
+  const [isLoadingComments, setIsLoadingComments] = useState(false)
+  const [commentDraft, setCommentDraft] = useState('')
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false)
+  const [deletingCommentId, setDeletingCommentId] = useState(null)
   const fallbackImage = fallbackImages[post.sport] || fallbackImages.default
   const [imageFailed, setImageFailed] = useState(false)
   const imageSource = imageFailed ? fallbackImage : post.image || fallbackImage
 
   async function sharePost() {
-    const url = `${window.location.origin}/fyp#${post.id}`
+    const url = `${window.location.origin}${import.meta.env.BASE_URL}fyp#${post.id}`
     setShareMessage('')
 
     if (navigator.share) {
@@ -68,6 +81,53 @@ function FeedPost({
       setShareMessage('Link copied to clipboard.')
     } catch {
       setShareMessage(`Copy this link: ${url}`)
+    }
+  }
+
+  async function toggleDetails() {
+    const shouldExpand = !isExpanded
+    setIsExpanded(shouldExpand)
+    if (!shouldExpand || isLoadingComments) return
+
+    setIsLoadingComments(true)
+    try {
+      setComments(await onLoadComments(post.id))
+    } catch (error) {
+      onInteractionError(error.message || 'We could not load comments.')
+    } finally {
+      setIsLoadingComments(false)
+    }
+  }
+
+  async function submitComment(event) {
+    event.preventDefault()
+    const text = commentDraft.trim()
+    if (!text || isSubmittingComment) return
+
+    setIsSubmittingComment(true)
+    try {
+      const newComment = await onAddComment(post.id, text)
+      setComments((current) => [newComment, ...current].slice(0, 100))
+      setCommentDraft('')
+      onInteractionSuccess('Comment posted.')
+    } catch (error) {
+      onInteractionError(error.message || 'We could not post your comment.')
+    } finally {
+      setIsSubmittingComment(false)
+    }
+  }
+
+  async function deleteComment(commentId) {
+    if (!window.confirm('Delete your comment?')) return
+    setDeletingCommentId(commentId)
+    try {
+      await onDeleteComment(commentId)
+      setComments((current) => current.filter((comment) => comment.id !== commentId))
+      onInteractionSuccess('Comment deleted.')
+    } catch (error) {
+      onInteractionError(error.message || 'We could not delete your comment.')
+    } finally {
+      setDeletingCommentId(null)
     }
   }
 
@@ -143,12 +203,11 @@ function FeedPost({
         <p className="mt-2 text-xs text-(--text)/55">
           {post.sport} · {post.area || post.venue} · {post.playersNeeded} {post.playersNeeded === 1 ? 'place' : 'places'} left
         </p>
-        {(myReaction || myComment) && (
+        {myComment && (
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-(--glass-border) px-3 py-2.5">
-            {myReaction && <span aria-label={`Your reaction: ${myReaction}`} className="text-lg">{myReaction}</span>}
             <p className="text-sm text-(--text)/75">
-              <span className="font-medium">Your note</span>
-              {myComment && <>: {myComment}</>}
+              <span className="font-medium">Your team note</span>
+              <>: {myComment}</>
             </p>
           </div>
         )}
@@ -160,7 +219,7 @@ function FeedPost({
                 : 'bg-(--text) text-(--bg) hover:bg-(--text)/80'
             }`}
             disabled={isJoining || (post.status !== 'open' && !hasJoined)}
-            onClick={() => onJoin(post.id, comment)}
+            onClick={() => onJoin(post.id, signupNote)}
             type="button"
           >
             {isJoining ? 'Please wait…' : hasJoined ? 'Unsubscribe' : 'Join'}
@@ -168,7 +227,7 @@ function FeedPost({
           <button
             aria-expanded={isExpanded}
             className="w-full rounded-xl border border-(--glass-border) px-2 py-2.5 text-sm font-medium text-(--text)/75 transition hover:bg-(--text)/5"
-            onClick={() => setIsExpanded((expanded) => !expanded)}
+            onClick={toggleDetails}
             type="button"
           >
             {isExpanded ? 'Show less' : 'Show more details'}
@@ -208,47 +267,107 @@ function FeedPost({
                 <input
                   className="mt-1 w-full rounded-lg border border-(--glass-border) bg-(--text)/5 px-3 py-2 text-sm text-(--text) outline-none focus:border-(--text)/40"
                   maxLength={500}
-                  onChange={(event) => setComment(event.target.value)}
+                  onChange={(event) => setSignupNote(event.target.value)}
                   placeholder="Add a note to your registration"
-                  value={comment}
+                  value={signupNote}
                 />
               </label>
             )}
-            {hasJoined && (
-              <div className="col-span-2">
-                <p className="mb-2 text-xs font-medium text-(--text)/65">Your reaction</p>
-                <div className="flex flex-wrap gap-2">
-                  {reactions.map((reaction) => (
+            <div className="col-span-2">
+              <p className="mb-2 text-xs font-medium text-(--text)/65">Reactions</p>
+              <div className="flex flex-wrap gap-2">
+                {reactions.map((reaction) => {
+                  const count = reactionCounts?.get(reaction) || 0
+                  return (
                     <button
-                      aria-label={`React with ${reaction}`}
+                      aria-label={`React with ${reaction}${count ? `, ${count} reactions` : ''}`}
                       aria-pressed={myReaction === reaction}
-                      className={`flex size-10 items-center justify-center rounded-full border text-lg transition hover:bg-(--text)/5 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-3 text-lg transition hover:bg-(--text)/5 disabled:cursor-not-allowed disabled:opacity-50 ${
                         myReaction === reaction
                           ? 'border-(--accent) bg-(--accent)/15'
                           : 'border-(--glass-border)'
                       }`}
                       disabled={isReacting}
                       key={reaction}
-                      onClick={() => onSetReaction(post.id, reaction)}
+                      onClick={() => onSetReaction(post.id, myReaction === reaction ? null : reaction)}
                       title={reaction}
                       type="button"
                     >
-                      {reaction}
+                      <span>{reaction}</span>
+                      {count > 0 && <span className="text-xs text-(--text)/65">{count}</span>}
                     </button>
-                  ))}
-                  {myReaction && (
-                    <button
-                      className="rounded-full px-3 text-xs text-(--text)/60 hover:bg-(--text)/5 disabled:opacity-50"
-                      disabled={isReacting}
-                      onClick={() => onSetReaction(post.id, null)}
-                      type="button"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
+                  )
+                })}
               </div>
-            )}
+            </div>
+            <section aria-label="Post comments" className="col-span-2 border-t border-(--glass-border) pt-3">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <MessageCircle aria-hidden="true" size={16} />
+                Comments
+              </h3>
+              {isLoadingComments ? (
+                <p className="py-3 text-center text-xs text-(--text)/60">Loading comments…</p>
+              ) : comments.length ? (
+                <ul className="mb-3 flex flex-col gap-3">
+                  {comments.map((commentItem) => (
+                    <li className="flex items-start gap-2" key={commentItem.id}>
+                      <Link
+                        aria-label={`View @${commentItem.username}'s profile`}
+                        className="shrink-0"
+                        to={`/profile/${encodeURIComponent(commentItem.username)}`}
+                      >
+                        <PlayerAvatar
+                          className="size-8 text-xs"
+                          player={{ username: commentItem.username, avatar_url: commentItem.avatarUrl }}
+                        />
+                      </Link>
+                      <div className="min-w-0 flex-1 rounded-xl border border-(--glass-border) px-3 py-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <Link
+                            className="truncate text-xs font-semibold hover:underline"
+                            to={`/profile/${encodeURIComponent(commentItem.username)}`}
+                          >
+                            @{commentItem.username}
+                          </Link>
+                          {commentItem.isMine && (
+                            <button
+                              className="shrink-0 text-xs text-(--error-text) hover:underline disabled:opacity-50"
+                              disabled={deletingCommentId === commentItem.id}
+                              onClick={() => deleteComment(commentItem.id)}
+                              type="button"
+                            >
+                              {deletingCommentId === commentItem.id ? 'Deleting…' : 'Delete'}
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm">{commentItem.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mb-3 text-xs text-(--text)/55">No comments yet. Start the conversation.</p>
+              )}
+              <form className="flex items-end gap-2" onSubmit={submitComment}>
+                <label className="sr-only" htmlFor={`comment-${post.id}`}>Write a comment</label>
+                <textarea
+                  className="match-form-input min-h-10 max-h-28 min-w-0 flex-1 resize-y"
+                  id={`comment-${post.id}`}
+                  maxLength={1000}
+                  onChange={(event) => setCommentDraft(event.target.value)}
+                  placeholder="Write a comment…"
+                  rows={1}
+                  value={commentDraft}
+                />
+                <button
+                  className="shrink-0 rounded-xl bg-(--text) px-4 py-2.5 text-sm font-semibold text-(--bg) disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={!commentDraft.trim() || isSubmittingComment}
+                  type="submit"
+                >
+                  {isSubmittingComment ? 'Posting…' : 'Post'}
+                </button>
+              </form>
+            </section>
             {post.authorUsername && !isOwnPost && (
               <Link
                 className="col-span-2 inline-flex items-center justify-center rounded-xl border border-(--glass-border) px-4 py-2.5 text-sm font-medium transition hover:bg-(--text)/5"

@@ -38,6 +38,15 @@ function getEnglishError(error, fallback, context) {
     'Choose an available venue.': 'Choose an available venue.',
     'Choose a valid sport.': 'Choose a valid sport.',
     'Sign in to delete your match.': 'Sign in to delete your match.',
+    'Sign in to view post comments.': 'Sign in to view comments.',
+    'Sign in to comment on a match.': 'Sign in to comment on this match.',
+    'Sign in to delete your comment.': 'Sign in to delete your comment.',
+    'Sign in to view post reactions.': 'Sign in to view reactions.',
+    'Write a comment before posting.': 'Write a comment before posting.',
+    'Comments must be 1000 characters or fewer.': 'Comments must be 1000 characters or fewer.',
+    'This match is no longer available for comments.': 'This match is no longer available for comments.',
+    'This match is no longer available for reactions.': 'This match is no longer available for reactions.',
+    'You can only delete your own comments.': 'You can only delete your own comments.',
   }
   return getUserFacingError(error, fallback, context, knownErrors)
 }
@@ -160,6 +169,79 @@ export async function getMyMatchReactions() {
   return {
     reactions: new Map(data.map(({ id_post_partita: id, reazione: reaction }) => [String(id), reaction])),
     comments: new Map(data.map(({ id_post_partita: id, commento: comment }) => [String(id), comment])),
+  }
+}
+
+export async function getPostReactionSummary() {
+  const { data, error } = await getClient().rpc('riepilogo_reazioni_post')
+  if (error) {
+    throw getEnglishError(error, 'We could not load post reactions. Please try again.', 'Failed to load post reactions')
+  }
+
+  const summaries = new Map()
+  for (const row of data) {
+    const id = String(row.id_post_partita)
+    if (!summaries.has(id)) {
+      summaries.set(id, { selected: null, counts: new Map() })
+    }
+
+    const summary = summaries.get(id)
+    summary.counts.set(row.reazione, Number(row.totale))
+    if (row.is_mine) summary.selected = row.reazione
+  }
+  return summaries
+}
+
+export async function getPostComments(matchId) {
+  const { data, error } = await getClient().rpc('lista_commenti_post', {
+    p_id_post_partita: Number(matchId),
+  })
+  if (error) {
+    throw getEnglishError(error, 'We could not load comments. Please try again.', 'Failed to load post comments')
+  }
+
+  return data.map(mapPostComment)
+}
+
+function mapPostComment(comment) {
+  return {
+    id: comment.id_commento,
+    text: comment.contenuto,
+    createdAt: comment.data_creato,
+    username: comment.username,
+    avatarUrl: comment.avatar_url,
+    isMine: comment.is_mine,
+  }
+}
+
+export async function addPostComment(matchId, text) {
+  const { data, error } = await getClient().rpc('aggiungi_commento_post', {
+    p_id_post_partita: Number(matchId),
+    p_contenuto: text,
+  })
+  if (error) {
+    throw getEnglishError(error, 'We could not post your comment. Please try again.', 'Failed to create post comment')
+  }
+  if (!data?.[0]) throw new Error('Your comment was saved but could not be displayed.')
+  return mapPostComment(data[0])
+}
+
+export async function deletePostComment(commentId) {
+  const { error } = await getClient().rpc('elimina_commento_post', {
+    p_id_commento: Number(commentId),
+  })
+  if (error) {
+    throw getEnglishError(error, 'We could not delete your comment. Please try again.', 'Failed to delete post comment')
+  }
+}
+
+export async function setPostReaction(matchId, reaction) {
+  const { error } = await getClient().rpc('imposta_reazione_post', {
+    p_id_post_partita: Number(matchId),
+    p_reazione: reaction,
+  })
+  if (error) {
+    throw getEnglishError(error, 'We could not save your reaction. Please try again.', 'Failed to save post reaction')
   }
 }
 

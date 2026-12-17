@@ -41,7 +41,7 @@ export async function signUp({ email, password, profile }) {
 
 export async function sendPasswordReset(email) {
   const { error } = await getClient().auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
+    redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}reset-password`,
   })
   if (error) throw getFriendlyAuthError(error, 'We could not send the password reset link. Please try again.')
 }
